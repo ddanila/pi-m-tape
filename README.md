@@ -8,6 +8,9 @@ Full reading of a program tape punched in 70 mm film, from one stitched scan
 | `holes.txt` | Every tape row, blank ones included, as 22 columns (`1` = hole) |
 | `records.txt` | Punched rows only, split into 6 + 16 columns, with the 16 in hex |
 | `memory.txt` | The words from the seven load blocks, by address |
+| `memory.bin`, `rows.bin` | The same as binary: words from 0800, big endian; and punched rows as 3 bytes each |
+| `listing.txt` | Structural listing of the code, with guessed operation names |
+| `steps.txt` | The numbered test steps |
 | `scan/` | JPEG, leader photo and checksums; the 60 MB PNG stays local |
 
 ## Leader
@@ -38,10 +41,33 @@ front: the title reads correctly and the index holes are on the left.
 - Rows 70-488 hold seven load blocks, 350 words. Each has a length (high byte),
   an address, then words whose prefixes alternate `1.1..1` and `1.1.1.`.
 - The first block, at 0800, lists the address and length of the other six.
-- Rows 494-1449 are short command groups, many repeated with one value
-  stepping (0010, 0020, ...). They look like test steps. Their meaning is unknown.
+- Rows 494-1449 are a setup group and 38 numbered test steps (0010 to 0490).
+  Column code 74 (octal) carries the step number in decimal digits.
 
-The machine and its instruction set are not identified.
+## Meaning
+
+The load blocks are machine code, not text.
+
+- Words read as operation, mode, register, register, four bits each. Register
+  numbers run up to F. Mode 1 or 5 with a last digit of 0 takes a second word.
+- Words starting E and F are relative jumps, forward and back, with a condition
+  digit and a byte offset from the next word. All 37 land on an instruction in
+  the same block. Other offset rules tried gave 22 to 25.
+- `C120 xxxx` looks like a call. Its six targets (1042 to 10B8) and the exits to
+  1000, 1276, 127E and 1282 are taken to be a resident program not on this tape.
+- Absolute addresses near EF7C and EFE0-EFFE look like device registers. One
+  loop reads EF7C and tests bit 0020, as when waiting for a device.
+- Test steps contain round binary numbers (03E8 = 1000, 1770 = 6000) and a
+  value that rises and falls over steps 40-190. What they set is unknown.
+
+Text was searched as 5, 6, 7 and 8 bit codes (ITA2 Latin, DEC and ASCII sixbit,
+ASCII, KOI-7, KOI-8, CP866, EBCDIC), at every bit offset, inverted and
+bit-reversed. Nothing stood out from the same words shuffled. Cyrillic MTK-2,
+DKOI and BCD codes were not tried.
+
+The machine is not identified. Электроника НЦ-03Т looks unlikely: the
+[K1801VE1 sheet](https://www.1801bm1.com/files/retro/1801/ve1/K1801BE1.pdf)
+implies four general registers. PDP-11 and TMS9900 do not fit the jumps.
 
 ## Checks
 
@@ -63,4 +89,5 @@ The machine and its instruction set are not identified.
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python decode.py scan/pi-m_perfolenta.jpg holes.txt
 python3 export.py
+python3 analyse.py
 ```

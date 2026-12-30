@@ -1,0 +1,238 @@
+Structure is tested; operation names are guesses.
+
+block 0820, 90 words
+0820  06EA       shift left R14, 10
+0821  8087       move R8, R7
+0822  5180 000F  and R8, 000F
+0824  B0E8     
+0825  C1C0 005E  call R12, 005E
+0827  8180 0331  move R8, 0331
+0829  8190 0015  move R9, 0015
+082B  C1A0 004A  call R10, 004A
+082D  8087       move R8, R7
+082E  0484       shift right R8, 4
+082F  8096       move R9, R6
+0830  0498       shift right R9, 8
+0831  C1A0 004A  call R10, 004A
+0833  8100 1000  move R0, 1000
+0835  8018       move R1, R8
+0836  C120 10B8  call R2, 10B8
+0838  80E1       move R14, R1
+0839  C1C0 005E  call R12, 005E
+083B  0682       shift left R8, 2
+083C  0691       shift left R9, 1
+083D  F7EE       jump, condition 7, to 0835
+083E  800A       move R0, R10
+083F  81D0 0007  move R13, 0007
+0841  80FE       move R15, R14
+0842  31D0 0E00  test R13, 0E00
+0844  E85E       jump, condition 8, to 0874
+0845  31D0 7000  test R13, 7000
+0847  E84E       jump, condition 8, to 086F
+0848  50FD       and R15, R13
+0849  E704       jump, condition 7, to 084C
+084A  03D3     
+084B  FFEA       jump, condition F, to 0841
+084C  41F0 A000  or R15, A000
+084E  81B0 00F4  move R11, 00F4
+0850  801F       move R1, R15
+0851  8130 00BB  move R3, 00BB
+0853  C120 1090  call R2, 1090
+0855  9434       write (Rs) R3, R4
+0856  9530 EFFE  write R3, EFFE
+0858  9530 EFE6  write R3, EFE6
+085A  061A       shift left R1, 10
+085B  9510 EFE4  write R1, EFE4
+085D  801B       move R1, R11
+085E  0414       shift right R1, 4
+085F  9510 EFE2  write R1, EFE2
+0861  51B0 000F  and R11, 000F
+0863  95B0 EFE0  write R11, EFE0
+0865  8510 EFE6  read R1, EFE6
+0867  5011       and R1, R1
+0868  F8F8       jump, condition 8, to 0865
+0869  0658       shift left R5, 8
+086A  9454       write (Rs) R5, R4
+086B  31D0 7000  test R13, 7000
+086D  E816       jump, condition 8, to 0879
+086E  FFB6       jump, condition F, to 084A
+086F  81F0 DFFF  move R15, DFFF
+0871  81B0 00F0  move R11, 00F0
+0873  FFC4       jump, condition F, to 0856
+0874  51F0 0E00  and R15, 0E00
+0876  41F0 E000  or R15, E000
+0878  FFAA       jump, condition F, to 084E
+0879  800C       move R0, R12
+
+block 0880, 38 words
+0880  8190 8000  move R9, 8000
+0882  8086       move R8, R6
+0883  8019       move R1, R9
+0884  5018       and R1, R8
+0885  E830       jump, condition 8, to 089E
+0886  0614       shift left R1, 4
+0887  81A0 B1B5  move R10, B1B5
+0889  0418       shift right R1, 8
+088A  9510 FF78  write R1, FF78
+088C  94A4       write (Rs) R10, R4
+088D  0614       shift left R1, 4
+088E  0612       shift left R1, 2
+088F  F7FC       jump, condition 7, to 088E
+0890  9414       write (Rs) R1, R4
+0891  8130 D900  move R3, D900
+0893  C120 106C  call R2, 106C
+0895  04A8       shift right R10, 8
+0896  94A4       write (Rs) R10, R4
+0897  0658       shift left R5, 8
+0898  9454       write (Rs) R5, R4
+0899  8000       move R0, R0
+089A  8057       move R5, R7
+089B  C120 10A4  call R2, 10A4
+089D  0672       shift left R7, 2
+089E  0491       shift right R9, 1
+089F  3190 0400  test R9, 0400
+08A1  E802       jump, condition 8, to 08A3
+08A2  FFBE       jump, condition F, to 0882
+08A3  8100 1000  move R0, 1000
+08A5  0000     
+
+block 08B0, 48 words
+08B0  8056       move R5, R6
+08B1  5150 0080  and R5, 0080
+08B3  E82C       jump, condition 8, to 08CA
+08B4  8130 8901  move R3, 8901
+08B6  C120 106C  call R2, 106C
+08B8  5110 3000  and R1, 3000
+08BA  80B1       move R11, R1
+08BB  31B0 1000  test R11, 1000
+08BD  E812       jump, condition 8, to 08C7
+08BE  81C0 0800  move R12, 0800
+08C0  8017       move R1, R7
+08C1  C120 10B8  call R2, 10B8
+08C3  8057       move R5, R7
+08C4  401C       or R1, R12
+08C5  C120 10A4  call R2, 10A4
+08C7  8100 1276  move R0, 1276
+08C9  8000       move R0, R0
+08CA  8017       move R1, R7
+08CB  C120 10B8  call R2, 10B8
+08CD  80A1       move R10, R1
+08CE  5110 03FF  and R1, 03FF
+08D0  51A0 0800  and R10, 0800
+08D2  E80E       jump, condition 8, to 08DA
+08D3  3110 0010  test R1, 0010
+08D5  E406       jump, condition 4, to 08D9
+08D6  8110 4000  move R1, 4000
+08D8  EF02       jump, condition F, to 08DA
+08D9  031A     
+08DA  8130 00BA  move R3, 00BA
+08DC  C120 1090  call R2, 1090
+08DE  8100 1000  move R0, 1000
+
+block 08F0, 46 words
+08F0  81F0 7004  move R15, 7004
+08F2  8190 0018  move R9, 0018
+08F4  8130 E940  move R3, E940
+08F6  C120 106C  call R2, 106C
+08F8  9119     
+08F9  3190 001C  test R9, 001C
+08FB  E80E       jump, condition 8, to 0903
+08FC  8130 A904  move R3, A904
+08FE  C120 1042  call R2, 1042
+0900  C120 1072  call R2, 1072
+0902  FFE2       jump, condition F, to 08F4
+0903  50CC       and R12, R12
+0904  EA02       jump, condition A, to 0906
+0905  10CF     
+0906  50DD       and R13, R13
+0907  EA02       jump, condition A, to 0909
+0908  10DF     
+0909  8086       move R8, R6
+090A  5180 0010  and R8, 0010
+090C  E71A       jump, condition 7, to 091A
+090D  0DC1     
+090E  00D0     
+090F  0D70     
+0910  00D0     
+0911  5160 0F00  and R6, 0F00
+0913  0468       shift right R6, 8
+0914  801D       move R1, R13
+0915  8056       move R5, R6
+0916  C120 10A4  call R2, 10A4
+0918  8100 1000  move R0, 1000
+091A  20CD     
+091B  80DC       move R13, R12
+091C  FFE8       jump, condition F, to 0911
+091D  0000     
+
+block 0920, 72 words
+0920  80D6       move R13, R6
+0921  51D0 0F00  and R13, 0F00
+0923  04D8       shift right R13, 8
+0924  80B6       move R11, R6
+0925  51B0 00F0  and R11, 00F0
+0927  E744       jump, condition 7, to 094A
+0928  8550 EF7C  read R5, EF7C
+092A  5150 0020  and R5, 0020
+092C  F7F6       jump, condition 7, to 0928
+092D  06C8       shift left R12, 8
+092E  94C4       write (Rs) R12, R4
+092F  8130 E940  move R3, E940
+0931  C120 106C  call R2, 106C
+0933  8130 E940  move R3, E940
+0935  C120 106C  call R2, 106C
+0937  5011       and R1, R1
+0938  EA04       jump, condition A, to 093B
+0939  1110 7004
+093B  8057       move R5, R7
+093C  C120 10A4  call R2, 10A4
+093E  0672       shift left R7, 2
+093F  06D1       shift left R13, 1
+0940  E80E       jump, condition 8, to 0948
+0941  8550 EF7C  read R5, EF7C
+0943  5150 0020  and R5, 0020
+0945  F8F6       jump, condition 8, to 0941
+0946  94C4       write (Rs) R12, R4
+0947  FFC0       jump, condition F, to 0928
+0948  8100 1000  move R0, 1000
+094A  04B4       shift right R11, 4
+094B  801B       move R1, R11
+094C  C120 10B8  call R2, 10B8
+094E  8081       move R8, R1
+094F  801D       move R1, R13
+0950  C120 10B8  call R2, 10B8
+0952  2081     
+0953  EA02       jump, condition A, to 0955
+0954  0686       shift left R8, 6
+0955  8017       move R1, R7
+0956  5110 F000  and R1, F000
+0958  041C       shift right R1, 12
+0959  5170 0FFF  and R7, 0FFF
+095B  C120 10B8  call R2, 10B8
+095D  2081     
+095E  E206       jump, condition 2, to 0962
+095F  8110 1000  move R1, 1000
+0961  EF04       jump, condition F, to 0964
+0962  8110 2000  move R1, 2000
+0964  8057       move R5, R7
+0965  C120 10A4  call R2, 10A4
+0967  FFC0       jump, condition F, to 0948
+
+block 0970, 24 words
+0970  80A6       move R10, R6
+0971  51A0 0FF0  and R10, 0FF0
+0973  04A4       shift right R10, 4
+0974  8097       move R9, R7
+0975  5190 F000  and R9, F000
+0977  049C       shift right R9, 12
+0978  5170 0FFF  and R7, 0FFF
+097A  8087       move R8, R7
+097B  801A       move R1, R10
+097C  C120 10B8  call R2, 10B8
+097E  06A2       shift left R10, 2
+097F  3110 2000  test R1, 2000
+0981  E808       jump, condition 8, to 0986
+0982  0691       shift left R9, 1
+0983  F7EE       jump, condition 7, to 097B
+0984  8100 127E  move R0, 127E
+0986  8100 1282  move R0, 1282
