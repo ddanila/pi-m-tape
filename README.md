@@ -34,6 +34,13 @@ Rows 0-10 are a title in dots: `|PI-M|`.
 - Rows 494-1449 are short command groups, many repeated with one value
   stepping (0010, 0020, ...). They look like test steps. Their meaning is unknown.
 
+## Related tape
+
+A photo of another film tape (`scan/m-19-photo.jpg`) shows the dot title
+`|M-19|` in the same frame, followed by a full row, so it uses the same format.
+The owner says it is Soviet. Whether M-19 names the machine, the device under
+test or just the program is unknown. The photo shows too little to decode.
+
 The machine and its instruction set are not identified.
 
 ## Checks
