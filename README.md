@@ -19,7 +19,9 @@ Handwritten:
 ("Start of program PI-M, PI-M verification, serial no. 34803860688, tape 1 of 1".)
 The scan and a photo of the film (`scan/leader-photo.jpg`) read the same.
 Below are a smudged triangular stamp, unreadable, and a diamond stamp with "6".
-Rows 0-10 are a title in dots: `|PI-M|`.
+Rows 0-10 are a title in dots: `|PI-M|`. From the back of the film it is
+mirrored and looks like `M-19` (`scan/title-back-photo.jpg`). The scan shows the
+front: the title reads correctly and the index holes are on the left.
 
 ## Format
 
@@ -38,13 +40,6 @@ Rows 0-10 are a title in dots: `|PI-M|`.
 - The first block, at 0800, lists the address and length of the other six.
 - Rows 494-1449 are short command groups, many repeated with one value
   stepping (0010, 0020, ...). They look like test steps. Their meaning is unknown.
-
-## Related tape
-
-A photo of another film tape (`scan/m-19-photo.jpg`) shows the dot title
-`|M-19|` in the same frame, followed by a full row, so it uses the same format.
-The owner says it is Soviet. Whether M-19 names the machine, the device under
-test or just the program is unknown. The photo shows too little to decode.
 
 The machine and its instruction set are not identified.
 
