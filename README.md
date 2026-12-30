@@ -1,6 +1,7 @@
 # PI-M punched tape
 
-Full reading of a program tape punched in 70 mm film, from one stitched scan
+Full reading of a program tape for a Soviet **Электроника С5** (Elektronika S5)
+computer, punched in 70 mm film, from one stitched scan
 (1064 x 29256 pixels, supplied as PNG and JPEG).
 
 | File | Content |
@@ -9,7 +10,7 @@ Full reading of a program tape punched in 70 mm film, from one stitched scan
 | `records.txt` | Punched rows only, split into 6 + 16 columns, with the 16 in hex |
 | `memory.txt` | The words from the seven load blocks, by address |
 | `memory.bin`, `rows.bin` | The same as binary: words from 0800, big endian; and punched rows as 3 bytes each |
-| `listing.txt` | Structural listing of the code, with guessed operation names |
+| `listing.txt` | Disassembly of the six code blocks |
 | `steps.txt` | The numbered test steps |
 | `scan/` | JPEG, leader photo and checksums; the 60 MB PNG stays local |
 
@@ -44,36 +45,47 @@ front: the title reads correctly and the index holes are on the left.
 - Rows 494-1449 are a setup group and 38 numbered test steps (0010 to 0490).
   Column code 74 (octal) carries the step number in decimal digits.
 
-## Meaning
+## The machine: Электроника С5
 
-The load blocks are machine code, not text.
+The load blocks are machine code for the Электроника С5 family. The source is
+the 1979 programming manual, «Микро-ЭВМ семейства "Электроника С5". Инструкция
+по программированию», from [this archive](http://www.leningrad.su/files/c5-2200.rar)
+(`C5-2200 PRG.djvu`). Evidence:
 
-- Words read as operation, mode, register, register, four bits each. Register
-  numbers run up to F. Mode 1 or 5 with a last digit of 0 takes a second word.
-- Words starting E and F are relative jumps, forward and back, with a condition
-  digit and a byte offset from the next word. All 37 land on an instruction in
-  the same block. Other offset rules tried gave 22 to 25.
-- R0 is the program counter. `C1A0 004A` calls and saves the return address in
-  R10; `800A` (R0 = R10) returns. `C1C0 005E` and `800C` do the same with R12.
-- The two calls fit if block 0820 runs at byte address 0020: the targets are
-  then 0835 and 083F, each right after code that cannot fall through, and each
-  routine ends with the matching return. So the table at 0800 probably lists
-  overlays that are copied to 0020 before running.
-- `C120 xxxx` is the same call with R2. Its six targets (1042 to 10B8) and the exits to
-  1000, 1276, 127E and 1282 are taken to be a resident program not on this tape.
-- Absolute addresses near EF7C and EFE0-EFFE look like device registers. One
-  loop reads EF7C and tests bit 0020, as when waiting for a device.
-- Test steps contain round binary numbers (03E8 = 1000, 1770 = 6000) and a
-  value that rises and falls over steps 40-190. What they set is unknown.
+- All 318 code words decode as valid instructions, with none left over.
+- Every jump and call inside a block lands on an instruction.
+- Register 0 is the program counter, E and F are jumps forward and back with a
+  result mask, and call saves the return address in a register, as in the manual.
+- The 16 registers occupy bytes 0000-001F. The code runs from 0020, just after.
+- Device addresses such as EF7C and FF78 are in the manual's I/O range, E000 up.
+- The code is coherent: `0691 F7EE` counts R9 down and loops, `0614 0612`
+  negates, `0DC1 00D0 0D70 00D0` divides, then multiplies.
 
-Text was searched as 5, 6, 7 and 8 bit codes (ITA2 Latin, DEC and ASCII sixbit,
-ASCII, KOI-7, KOI-8, CP866, EBCDIC), at every bit offset, inverted and
-bit-reversed. Nothing stood out from the same words shuffled. Cyrillic MTK-2,
-DKOI and BCD codes were not tried.
+The model within the family is not known.
 
-The machine is not identified. Электроника НЦ-03Т looks unlikely: the
-[K1801VE1 sheet](https://www.1801bm1.com/files/retro/1801/ve1/K1801BE1.pdf)
-implies four general registers. PDP-11 and TMS9900 do not fit the jumps.
+## The program
+
+- The table at 0800 holds six overlays, entries 1, 2, 7, 9, 13 and 14. Two
+  absolute calls show that entry 14 runs at 0020; the rest contain no such call,
+  so 0020 is assumed for them.
+- They take parameters in R6 and R7 and exit to 1000, 1276, 127E or 1282. They
+  also call 1042, 106C, 1072, 1090, 10A4 and 10B8. **That resident program is
+  not on the tape**, so what those routines do is inferred only from use.
+- Entry 9 waits on bit 0020 of input EF7C between readings, or compares two
+  values and picks 1000 or 2000. Entry 7 takes two readings and stores either
+  their ratio times R7 or their difference.
+- Entry 1 tests the top five bits of R6 one by one and drives output FF78.
+  Entry 14 drives EFE0-EFE6 and waits for EFE6 to become nonzero.
+- In the test steps, codes 51 and 52 (octal) probably load R6 and R7, as they
+  mark the first and second word of each pair in the load blocks. The last hex
+  digit of the first word may then choose the routine: 0FFD entry 13, 0811
+  entry 1. This is a hypothesis.
+- Steps contain round numbers (03E8 = 1000, 1770 = 6000) and a value that rises
+  and falls over steps 40-190. With "поверка" on the leader, this looks like the
+  verification of a measuring system. What PI-M is remains unknown.
+
+Ruled out: text in common 5 to 8 bit codes (no better than shuffled words), and
+Электроника НЦ-03, where codes 8000-BFFF are undefined.
 
 ## Checks
 
@@ -87,7 +99,8 @@ implies four general registers. PDP-11 and TMS9900 do not fit the jumps.
   lost or repeated in whole index periods would not show.
 - **Row 472 was retouched in the scan**: five holes just below a seam (columns
   12, 15, 18, 19, 20) sit in pasted dark patches. Its word, `049C` at 0977,
-  should be checked against the film.
+  should be checked against the film. The code supports it: the word completes
+  a "take the top four bits of R7" sequence.
 
 ## Repeat
 
@@ -96,4 +109,5 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python decode.py scan/pi-m_perfolenta.jpg holes.txt
 python3 export.py
 python3 analyse.py
+python3 disasm.py
 ```
