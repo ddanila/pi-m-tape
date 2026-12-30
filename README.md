@@ -1,5 +1,7 @@
 # PI-M punched tape
 
+[Отчёт на русском](REPORT.ru.md)
+
 A complete reading and disassembly of a Soviet program tape. Help is welcome
 with the open questions: what PI-M is, which system it belonged to, and what
 the resident program at 1000-1282 does.
@@ -14,7 +16,9 @@ computer, punched in 70 mm film, from one stitched scan
 | `records.txt` | Punched rows only, split into 6 + 16 columns, with the 16 in hex |
 | `memory.txt` | The words from the seven load blocks, by address |
 | `memory.bin`, `rows.bin` | The same as binary: words from 0800, big endian; and punched rows as 3 bytes each |
-| `listing.txt` | Disassembly of the six code blocks |
+| `asm/soviet.asm` | The code in the mnemonics of the 1979 manual |
+| `asm/modern.asm` | The same code in modern-style assembly |
+| `listing.txt` | The same code with each instruction explained |
 | `steps.txt` | The numbered test steps |
 | `scan/` | JPEG scan, photos and checksums; the 60 MB PNG is not in the repository |
 
@@ -61,6 +65,8 @@ the 1979 programming manual, «Микро-ЭВМ семейства "Элект�
 - Register 0 is the program counter, E and F are jumps forward and back with a
   result mask, and call saves the return address in a register, as in the manual.
 - The 16 registers occupy bytes 0000-001F. The code runs from 0020, just after.
+- Block 08F0 stores two readings at 0018 and 001A, then uses registers 12 and 13.
+  On the С5 these are the same cells.
 - Device addresses such as EF7C and FF78 are in the manual's I/O range, E000 up.
 - The code is coherent: `0691 F7EE` counts R9 down and loops, `0614 0612`
   negates, `0DC1 00D0 0D70 00D0` divides, then multiplies.
@@ -98,6 +104,7 @@ The model within the family is not known.
 - All seven block lengths, and the table at 0800, match the punched rows.
 - Row counts across the eight stitch seams come from the perforations. Film
   lost or repeated in whole index periods would not show.
+- Both assembly files assemble back to exactly the words on the tape.
 - **Row 472 was retouched in the scan**: five holes just below a seam (columns
   12, 15, 18, 19, 20) sit in pasted dark patches. Its word, `049C` at 0977,
   should be checked against the film. The code supports it: the word completes
@@ -111,4 +118,5 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 python3 export.py
 python3 analyse.py
 python3 disasm.py
+python3 asm.py
 ```
