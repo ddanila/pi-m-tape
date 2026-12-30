@@ -1,5 +1,9 @@
 # PI-M punched tape
 
+A complete reading and disassembly of a Soviet program tape. Help is welcome
+with the open questions: what PI-M is, which system it belonged to, and what
+the resident program at 1000-1282 does.
+
 Full reading of a program tape for a Soviet **Электроника С5** (Elektronika S5)
 computer, punched in 70 mm film, from one stitched scan
 (1064 x 29256 pixels, supplied as PNG and JPEG).
@@ -12,7 +16,7 @@ computer, punched in 70 mm film, from one stitched scan
 | `memory.bin`, `rows.bin` | The same as binary: words from 0800, big endian; and punched rows as 3 bytes each |
 | `listing.txt` | Disassembly of the six code blocks |
 | `steps.txt` | The numbered test steps |
-| `scan/` | JPEG, leader photo and checksums; the 60 MB PNG stays local |
+| `scan/` | JPEG scan, photos and checksums; the 60 MB PNG is not in the repository |
 
 ## Leader
 
@@ -83,9 +87,6 @@ The model within the family is not known.
 - Steps contain round numbers (03E8 = 1000, 1770 = 6000) and a value that rises
   and falls over steps 40-190. With "поверка" on the leader, this looks like the
   verification of a measuring system. What PI-M is remains unknown.
-
-Ruled out: text in common 5 to 8 bit codes (no better than shuffled words), and
-Электроника НЦ-03, where codes 8000-BFFF are undefined.
 
 ## Checks
 
