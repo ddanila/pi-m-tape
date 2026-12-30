@@ -1,6 +1,6 @@
 # PI-M punched tape
 
-Full reading of a program tape punched in 35 mm film, from one stitched scan
+Full reading of a program tape punched in 70 mm film, from one stitched scan
 (1064 x 29256 pixels, supplied as PNG and JPEG).
 
 | File | Content |
@@ -23,6 +23,9 @@ Rows 0-10 are a title in dots: `|PI-M|`.
 
 ## Format
 
+- Film about 70 mm wide, by slide rule (`scan/width-photo.jpg`) and by the scan
+  at its stated 300 dpi. From the scan: perforation pitch 4.74 mm, row pitch
+  1.58 mm, column pitch 2.2 mm. Title to final row is about 2.3 m.
 - 22 columns; three rows per film perforation; a round index hole every 15 rows.
 - 1461 rows from the title to the final full row, 969 punched, 5310 holes.
 - Rows 43 and 1460 are fully punched and frame the program.
