@@ -53,7 +53,13 @@ The load blocks are machine code, not text.
 - Words starting E and F are relative jumps, forward and back, with a condition
   digit and a byte offset from the next word. All 37 land on an instruction in
   the same block. Other offset rules tried gave 22 to 25.
-- `C120 xxxx` looks like a call. Its six targets (1042 to 10B8) and the exits to
+- R0 is the program counter. `C1A0 004A` calls and saves the return address in
+  R10; `800A` (R0 = R10) returns. `C1C0 005E` and `800C` do the same with R12.
+- The two calls fit if block 0820 runs at byte address 0020: the targets are
+  then 0835 and 083F, each right after code that cannot fall through, and each
+  routine ends with the matching return. So the table at 0800 probably lists
+  overlays that are copied to 0020 before running.
+- `C120 xxxx` is the same call with R2. Its six targets (1042 to 10B8) and the exits to
   1000, 1276, 127E and 1282 are taken to be a resident program not on this tape.
 - Absolute addresses near EF7C and EFE0-EFFE look like device registers. One
   loop reads EF7C and tests bit 0020, as when waiting for a device.
