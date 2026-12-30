@@ -26,6 +26,8 @@ Rows 0-10 are a title in dots: `|PI-M|`.
 - Film about 70 mm wide, by slide rule (`scan/width-photo.jpg`) and by the scan
   at its stated 300 dpi. From the scan: perforation pitch 4.74 mm, row pitch
   1.58 mm, column pitch 2.2 mm. Title to final row is about 2.3 m.
+- Stored on a light grey flanged spool with a keyed centre hole
+  (`scan/spool-photo.jpg`). No markings are visible on the flange shown.
 - 22 columns; three rows per film perforation; a round index hole every 15 rows.
 - 1461 rows from the title to the final full row, 969 punched, 5310 holes.
 - Rows 43 and 1460 are fully punched and frame the program.
