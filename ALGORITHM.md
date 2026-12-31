@@ -115,6 +115,17 @@ Leo's sources, which we have not seen: the С5-12 command manual (1978), the С5
 technical description (1976), the С5-12 operating manual (1978), and Sumin and
 Vasiliev (1983).
 
+The handbook Leo used, "Elektronika S5 Assembly Language Handbook" (0.17-draft,
+22 December 2026), adds two points. We have not seen the originals it cites.
+
+- **Later models are ruled out.** Block 08F0 reaches registers 12 and 13 through
+  their memory addresses, which the 1985 factory handbook forbids on the С5-21
+  and С5-21M. The 586/1827ВЕ1 has no «Функция» command.
+- **The published С5-11 monitor is not the missing resident program.** It also
+  starts at 1000 (Sumin and Vasiliev, table 5.1), but has only 256 words, up to
+  11FE, while the tape needs entries up to 1282. Its code at 10A4 sets a register from
+  a keyboard command and is not a store routine.
+
 ## What we checked
 
 - `check_overlays.py` runs the tape words in an emulator written separately from
@@ -122,6 +133,8 @@ Vasiliev (1983).
   220 reachable instructions were executed, the same count as Leo's; the other three
   words are filler. The resident program and devices are stand-ins, so this
   confirms the routines, not the roles of those.
+- The last bit of a ratio with negative readings is not certain: the emulators
+  assume a rounding rule that the manuals do not state.
 - The conversion by 7004 is right for all 1024 magnitudes.
 - The 1979 programming manual supports the choice of computer. The С5-01, С5-11 and
   С5-12 have only two «Функция» commands, multiply and divide (p. 34), and the tape
