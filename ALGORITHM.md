@@ -31,7 +31,7 @@ R6 is the routine number; the other digits are parameters. The setup group holds
 | 1090 | write R1 to the device with code R3 |
 | 1042, 1072 | give the device R3 a command; probably wait for it |
 | 1000 | finished |
-| 1276 | finished, device status in R11 |
+| 1276 | finished, device status in RB |
 | 127E, 1282 | passed, failed |
 
 | Device code | Probable device |
@@ -122,8 +122,10 @@ routines at once, so they are less likely.
 
 Leo's sources, which we have not seen: the С5-12 command manual (1978), the С5-11
 technical description (1976), the С5-12 operating manual (1978), Sumin and
-Vasiliev (1983), and the "Elektronika S5 Assembly Language Handbook" (0.17-draft,
-2026).
+Vasiliev (1983) and the 1985 factory handbook.
+
+`asm/modern.asm` is written in the language of Leo's "Elektronika S5 Assembly
+Language Handbook" (0.17-draft, 2026).
 
 ## What we checked
 

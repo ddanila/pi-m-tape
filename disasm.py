@@ -13,7 +13,7 @@ for line in open('memory.txt'):
 BLOCKS = {mem[0x800 + i]: (i // 2, mem[0x801 + i]) for i in range(0, 32, 2) if mem[0x800 + i]}
 RUN = 0x20                               # byte address where a block runs, see README
 BINARY = {1: ('С', '+'), 2: ('В', '-'), 4: ('СЛ', '|'), 5: ('УЛ', '&'), 6: ('СМ', '^'), 10: ('ПЛ', '>>'), 11: ('ЛЛ', '<<')}
-reg = lambda n: 'PC' if n == 0 else 'R%d' % n
+reg = lambda n: 'PC' if n == 0 else 'R%X' % n
 
 
 def condition(mask):                     # p. 28: result 0 zero, 1 negative, 2 positive, 3 overflow
@@ -100,7 +100,7 @@ def main():
             out.append('%s %04X  %04X  %-9s  %-4s %s' % ('>' if addr in targets else ' ', addr, tape, code, name, text))
     head = ['; Электроника С5 code from the PI-M tape.',
             '; Columns: run address (bytes), load address (words), code, manual mnemonic, meaning.',
-            '; > marks a jump or call target. PC = register 0. Values are hex, register numbers decimal.',
+            '; > marks a jump or call target. PC = register 0. Values and register numbers are hex.',
             '; Outside addresses used: ' + ', '.join('%04X' % t for t in sorted(outside))]
     open('listing.txt', 'w').write('\n'.join(head + out) + '\n')
     print('%d words decoded, %d blocks, no invalid codes, all local targets on instructions' % (words, len(BLOCKS)))

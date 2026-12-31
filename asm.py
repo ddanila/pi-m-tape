@@ -2,8 +2,10 @@
 """Write the tape's code as assembly in two notations, then assemble both back.
 
 usage: asm.py    (reads memory.txt; writes asm/soviet.asm and asm/modern.asm)
-Mnemonics in soviet.asm are the 1979 manual's. The manual writes programs in
-hex, so the operand notation in both files is this project's own.
+soviet.asm uses the mnemonics of the 1979 manual. The manual writes programs in
+hex, so the operand notation there is this project's own.
+modern.asm uses the language of the "Elektronika S5 Assembly Language Handbook"
+(0.17-draft) by Leo, and Leo's names for outside addresses.
 """
 import os
 import re
@@ -26,10 +28,29 @@ ABOUT = {
 }
 S_OP = {1: 'С', 2: 'В', 3: 'СР', 4: 'СЛ', 5: 'УЛ', 6: 'СМ', 7: 'ПЕ', 8: 'ВБ', 9: 'ГР', 10: 'ПЛ', 11: 'ЛЛ', 12: 'ПП', 13: 'Ц'}
 S_SP = {2: 'АП', 3: 'ЛЛН', 4: 'ЛПН'}
-M_OP = {1: 'ADD', 2: 'SUB', 3: 'CMP', 4: 'OR', 5: 'AND', 6: 'XOR', 7: 'CTZ', 10: 'SHR', 11: 'SHL', 12: 'CALL', 13: 'LOOP'}
+M_OP = {1: 'ADD', 2: 'SUB', 3: 'CMP', 4: 'OR', 5: 'AND', 6: 'XOR', 7: 'FFS', 8: 'MOV', 10: 'SHR', 11: 'SHL'}
 M_SP = {2: 'ASR', 3: 'SHL', 4: 'SHR'}
-M_ROR = {8: 'CLR', 4: 'NOT', 2: 'INC', 1: 'DEC', 6: 'NEG', 10: 'SET1'}
-M_BR = {15: 'BRA', 8: 'BEQ', 7: 'BNE', 4: 'BMI', 2: 'BGT', 10: 'BGE', 12: 'BLE', 1: 'BVS'}
+M_ROR = {8: 'CLR', 4: 'NOT', 2: 'INC', 1: 'DEC', 6: 'NEG', 10: 'ONE'}
+M_BR = {15: 'SJMP', 8: 'JZ', 4: 'JL', 2: 'JG', 1: 'JOV', 6: 'JNZ', 10: 'JGE', 12: 'JLE', 14: 'JNOV'}
+NAMES = {                                # Leo's names
+    0x1000: ('RES_NEXT', 'finished, next command'),
+    0x1042: ('RES_COMMAND', 'give the device with code R3 a command'),
+    0x106C: ('RES_READ', 'R1 := reading from the device with code R3'),
+    0x1072: ('RES_WAIT', 'probably wait for the device'),
+    0x1090: ('RES_WRITE', 'write R1 to the device with code R3'),
+    0x10A4: ('RES_XM_STORE', 'XM[R5] := R1'),
+    0x10B8: ('RES_XM_LOAD', 'R1 := XM[R1]'),
+    0x1276: ('RES_EXIT_STATUS', 'finished, device status in RB'),
+    0x127E: ('RES_EXIT_PASS', 'finished, no failure found'),
+    0x1282: ('RES_EXIT_FAIL', 'finished, failure found'),
+    0xEF7C: ('DIN3', 'digital input 3'),
+    0xEFE0: ('TIMER_A_LOW', 'timer channel A, low stage'),
+    0xEFE2: ('TIMER_A_HIGH', 'timer channel A, high stage'),
+    0xEFE4: ('TIMER_B', 'timer channel B'),
+    0xEFE6: ('TIMER_C', 'timer channel C'),
+    0xEFFE: ('TIMER_RESET', 'timer reset'),
+    0xFF78: ('DOUT1', 'digital output 1'),
+}
 inv = lambda d: {v: k for k, v in d.items()}
 long_form = lambda w: w >> 8 == 0x0D or 1 <= w >> 12 <= 13 and ((w >> 8 & 3) >= 2 or (w >> 8 & 3) == 1 and w & 15 == 0)
 
@@ -64,133 +85,125 @@ def soviet(w, nxt, target, label):
 
 
 def modern(w, nxt, target, label):
-    reg = lambda n: 'pc' if n == 0 else 'r%d' % n
-    num = lambda n: '0x%04X' % n
+    reg = lambda n: 'PC' if n == 0 else 'R%X' % n
     op, r1 = w >> 12, reg(w >> 4 & 15)
     if w == 0:
-        return '.word', '0x0000'
-    if w == 0x8000:
-        return 'NOP', ''
+        return '.WORD', '0x0000'
     if op >= 14:
-        return M_BR[w >> 8 & 15], label(target)
+        mask = w >> 8 & 15
+        return (M_BR[mask], label(target)) if mask in M_BR else ('JMASK', '%d,%s' % (mask, label(target)))
     if op == 0:
         k = w >> 8
         if k == 6:
             return M_ROR[w & 15], r1
         if k == 13:
-            return ('MULF', 'DIVF')[w & 15], '%s, %s' % (reg(nxt >> 4 & 15), r1)
-        return M_SP[k], '%s, #%d' % (r1, w & 15)
-    if op == 8 and r1 == 'pc':
+            return 'FUNC', '%s,#%d,%s' % (r1, w & 15, reg(nxt >> 4 & 15))
+        return M_SP[k], '%s,#%d' % (r1, w & 15)
+    if op == 8 and r1 == 'PC':
         return ('JMP', label(nxt)) if w == 0x8100 else ('RET', reg(w & 15))
     if op == 12:
         assert w >> 8 == 0xC1 and w & 15 == 0
-        return 'CALL', '%s, %s' % (label(nxt), r1)
-    if op == 5 and w >> 8 == 0x50 and w & 15 == w >> 4 & 15:
-        return 'TST', r1
-    src = operand(w, nxt, reg, num, lambda n: None)
-    src = re.sub(r'^@#(.*)', r'[\1]', src)
-    src = re.sub(r'^@(\w+)$', r'[\1]', src)
-    src = re.sub(r'^\((\w+)\)\+$', r'[\1++]', src)
-    if op == 9:
-        return 'ST', '%s, %s' % (src, r1)
-    if op == 8:
-        return 'LD' if src[0] == '[' else 'MOV', '%s, %s' % (r1, src)
-    return M_OP[op], '%s, %s' % (r1, src)
+        return 'CALL', '%s,%s' % (r1, label(nxt))
+    src = operand(w, nxt, reg, lambda n: NAMES[n][0] if w >> 10 & 1 else '0x%04X' % n, lambda n: None)
+    src = re.sub(r'^@(\w+)$', r'(\1)', src)
+    return ('MOV', '%s,%s' % (src, r1)) if op == 9 else (M_OP[op], '%s,%s' % (r1, src))
 
 
 def parse_operand(s, reg, value):
     """Return (mode nibble, register, extra words) for either notation."""
-    for pattern, mode in ((r'^@#(\w+)$|^\[(0x\w+)\]$', 5), (r'^#(\w+)$', 1)):
+    for pattern, mode, word in ((r'@#(\w+)$', 5, 1), (r'#(\w+)$', 1, 1), (r'\((\w+)\)\+$', 1, 0),
+                                (r'@(\w+)$|\((\w+)\)$', 4, 0), (r'(\w+)$', 0, 0)):
         m = re.match(pattern, s)
         if m:
-            return mode, 0, [value(next(g for g in m.groups() if g))]
-    for pattern, mode in ((r'^\((\w+)\)\+$|^\[(\w+)\+\+\]$', 1), (r'^@(\w+)$|^\[(\w+)\]$', 4), (r'^(\w+)$', 0)):
-        m = re.match(pattern, s)
-        if m:
-            return mode, reg(next(g for g in m.groups() if g)), []
+            x = m.group(m.lastindex)
+            return (mode, 0, [value(x)]) if word else (mode, reg(x), [])
     raise ValueError(s)
 
 
-def assemble(text, dialect):
-    """Assemble one block of either notation, using only instructions and labels."""
-    items, labels, addr = [], {}, RUN
-    one = {'СчК': 0, 'pc': 0}
-    reg = lambda s: one[s] if s in one else int(s[2:], 16) if dialect == 'soviet' else int(s[1:])
+def statements(text):
+    """Yield (label, None) or (name, operands) for each line."""
     for line in text.splitlines():
         line = line.split(';')[0].strip()
-        if not line:
-            continue
         if line.endswith(':'):
-            labels[line[:-1]] = addr
+            yield line[:-1], None
+        elif line:
+            name, _, rest = line.partition(' ')
+            yield name, [x.strip() for x in rest.split(',')] if rest.strip() else []
+
+
+def assemble(text, encode, long_names):
+    """Assemble one block; encode(name, operands, address, value) gives its words."""
+    items, labels, addr = [], {}, RUN
+    for name, ops in statements(text):
+        if ops is None:
+            labels[name] = addr
             continue
-        name, _, rest = line.partition(' ')
-        ops = [x.strip() for x in rest.split(',')] if rest.strip() else []
-        extra = any(re.match(r'@?#(ext_|sub_|[0-9A-F]{4}$|0x)|\[0x', x) for x in ops)
-        size = 2 if name in ('ФСТ', 'MULF', 'DIVF', 'CALL', 'JMP') or extra else 1
         items.append((addr, name, ops))
-        addr += 2 * size
+        extra = any(re.match(r'@?#', x) for x in ops) and not (name in ('SHL', 'SHR', 'ASR') and ops[1][0] == '#')
+        addr += 4 if name in long_names or extra else 2
+    outside = {name: a for a, (name, _) in NAMES.items()}
 
     def value(s):
-        if s in labels:
-            return labels[s]
-        return int(re.sub('^(ext_|0x)', '', s), 16)
+        return labels[s] if s in labels else outside[s] if s in outside else int(re.sub('^(ext_|0x)', '', s), 16)
 
-    out = []
-    for addr, name, ops in items:
-        def branch(mask, s):
-            d = value(s) - addr - 2
-            assert -256 <= d < 256
-            return [(0xE000 if d >= 0 else 0xF000) | mask << 8 | d & 255]
+    return [w for addr, name, ops in items for w in encode(name, ops, addr, value)]
 
-        def first(op, r, s):
-            mode, r2, extra = parse_operand(s, reg, value)
-            return [op << 12 | mode << 8 | reg(r) << 4 | r2] + extra
-        if dialect == 'soviet':
-            if name == 'ЧИСЛО':
-                out += [int(ops[0], 16)]
-            elif name in ('ПВ', 'ПН'):
-                word = branch(int(ops[0], 16), ops[1])
-                assert word[0] >> 12 == {'ПВ': 14, 'ПН': 15}[name]
-                out += word
-            elif name == 'РОР':
-                out += [0x600 | reg(ops[0]) << 4 | int(ops[1], 2)]
-            elif name == 'ФСТ':
-                out += [0xD00 | reg(ops[1]) << 4 | ('УМН', 'ДЕЛ').index(ops[0]), reg(ops[2]) << 4]
-            elif name in inv(S_SP):
-                out += [inv(S_SP)[name] << 8 | reg(ops[0]) << 4 | int(ops[1])]
-            else:
-                out += first(inv(S_OP)[name], *ops)
-        elif name == '.word':
-            out += [int(ops[0], 16)]
-        elif name == 'NOP':
-            out += [0x8000]
-        elif name in inv(M_BR):
-            out += branch(inv(M_BR)[name], ops[0])
-        elif name in inv(M_ROR):
-            out += [0x600 | reg(ops[0]) << 4 | inv(M_ROR)[name]]
-        elif name in ('MULF', 'DIVF'):
-            out += [0xD00 | reg(ops[1]) << 4 | (name == 'DIVF'), reg(ops[0]) << 4]
-        elif name == 'JMP':
-            out += [0x8100, value(ops[0])]
-        elif name == 'RET':
-            out += [0x8000 | reg(ops[0])]
-        elif name == 'CALL':
-            out += [0xC100 | reg(ops[1]) << 4, value(ops[0])]
-        elif name == 'TST':
-            out += [0x5000 | reg(ops[0]) * 17]
-        elif name == 'ST':
-            out += first(9, ops[1], ops[0])
-        elif name in ('LD', 'MOV'):
-            out += first(8, *ops)
-        elif name in ('SHL', 'SHR', 'ASR') and re.match(r'#\d+$', ops[1]):
-            out += [inv(M_SP)[name] << 8 | reg(ops[0]) << 4 | int(ops[1][1:])]
-        else:
-            out += first(inv(M_OP)[name], *ops)
-    return out
+
+def branch(mask, addr, target):
+    d = target - addr - 2
+    assert -256 <= d < 256
+    return [(0xE000 if d >= 0 else 0xF000) | mask << 8 | d & 255]
+
+
+def general(op, r, s, reg, value):
+    mode, r2, extra = parse_operand(s, reg, value)
+    return [op << 12 | mode << 8 | reg(r) << 4 | r2] + extra
+
+
+def encode_soviet(name, ops, addr, value):
+    reg = lambda s: 0 if s == 'СчК' else int(s[2:], 16)
+    if name == 'ЧИСЛО':
+        return [int(ops[0], 16)]
+    if name in ('ПВ', 'ПН'):
+        words = branch(int(ops[0], 16), addr, value(ops[1]))
+        assert words[0] >> 12 == {'ПВ': 14, 'ПН': 15}[name]
+        return words
+    if name == 'РОР':
+        return [0x600 | reg(ops[0]) << 4 | int(ops[1], 2)]
+    if name == 'ФСТ':
+        return [0xD00 | reg(ops[1]) << 4 | ('УМН', 'ДЕЛ').index(ops[0]), reg(ops[2]) << 4]
+    if name in inv(S_SP):
+        return [inv(S_SP)[name] << 8 | reg(ops[0]) << 4 | int(ops[1])]
+    return general(inv(S_OP)[name], ops[0], ops[1], reg, value)
+
+
+def encode_modern(name, ops, addr, value):
+    reg = lambda s: 0 if s == 'PC' else int(re.match(r'R([0-9A-F])$', s).group(1), 16)
+    if name == '.WORD':
+        return [int(ops[0], 16)]
+    if name in inv(M_BR):
+        return branch(inv(M_BR)[name], addr, value(ops[0]))
+    if name == 'JMASK':
+        return branch(int(ops[0]), addr, value(ops[1]))
+    if name in inv(M_ROR):
+        return [0x600 | reg(ops[0]) << 4 | inv(M_ROR)[name]]
+    if name == 'FUNC':
+        return [0xD00 | reg(ops[0]) << 4 | int(ops[1][1:]), reg(ops[2]) << 4]
+    if name == 'JMP':
+        return [0x8100, value(ops[0])]
+    if name == 'RET':
+        return [0x8000 | reg(ops[0])]
+    if name == 'CALL':
+        return [0xC100 | reg(ops[0]) << 4, value(ops[1])]
+    if name in inv(M_SP) and ops[1][0] == '#':
+        return [inv(M_SP)[name] << 8 | reg(ops[0]) << 4 | int(ops[1][1:])]
+    if name == 'MOV' and not re.match(r'R[0-9A-F]$|PC$', ops[0]):      # to memory
+        return general(9, ops[1], ops[0], reg, value)
+    return general(inv(M_OP)[name], ops[0], ops[1], reg, value)
 
 
 def block(base, n, render):
-    code, p = [], 0
+    is_modern, code, p = render is modern, [], 0
     while p < n:
         w, nxt = mem[base + p], mem.get(base + p + 1, 0)
         addr = RUN + 2 * p
@@ -200,14 +213,23 @@ def block(base, n, render):
     inside = {a for a, *_ in code}
     subs = {nxt for _, w, nxt, _ in code if w >> 8 == 0xC1 and nxt in inside}
     marks = subs | {t for *_, t in code if t is not None}
-    label = lambda a: ('sub_%04X' if a in subs else 'L_%04X') % a if a in inside else 'ext_%04X' % a
+
+    def label(a):
+        if a not in inside:
+            return NAMES[a][0] if is_modern else 'ext_%04X' % a
+        if is_modern:                    # labels are unique in the whole file
+            return 'OV%d_%s%04X' % (BLOCKS[base][0], 'SUB_' if a in subs else '', a)
+        return ('sub_%04X' if a in subs else 'L_%04X') % a
+
     lines = []
     for addr, w, nxt, target in code:
         if addr in marks:
             lines.append('%s:' % label(addr))
         name, ops = render(w, nxt, target, label)
+        if is_modern and w == 0x8000 and mem[base + (addr - RUN) // 2 - 2] == 0x8100 and addr not in marks:
+            name, ops = '.WORD', '0x8000'            # filler after a jump, never reached
         raw = '%04X %04X' % (w, nxt) if long_form(w) else '%04X' % w
-        lines.append(('        %-6s %-22s ; %04X  %s' % (name, ops, addr, raw)))
+        lines.append('        %-6s %-*s ; %04X  %s' % (name, 23 if is_modern else 22, ops, addr, raw))
     return '\n'.join(lines) + '\n'
 
 
@@ -228,30 +250,67 @@ HEAD = {
 ; ext_NNNN - адрес вне ленты. Справа: адрес выполнения и код.
 ; Назначение блоков описано по работе Leo, см. ALGORITHM.md.
 ''',
-    'modern': '''; PI-M: Elektronika S5 (Электроника С5) code in modern-style assembly.
-; The notation is this project's own; destination comes first.
+    'modern': '''; PI-M: Elektronika S5 (Электроника С5) code in modern assembly language.
 ;
-; r1-r15 registers (decimal), pc = register 0. #N constant, [N] memory or device,
-; [r4] memory at r4, [r9++] the same, then r9 += 2.
-; CALL target, rN   jump, return address in rN      RET rN   pc = rN
-; BEQ BNE BMI BGT BGE   last result zero, not zero, negative, positive, zero or positive
-; TST r   set flags from r (AND r, r)               SET1 r   r = 1    NEG r   r = -r
-; MULF, DIVF   signed fractions                     NOP      8000, pc = pc
-; ext_NNNN is an address not on the tape. On the right: run address and code.
-; Block descriptions are based on the work of Leo, see ALGORITHM.md.
+; The language is that of the "Elektronika S5 Assembly Language Handbook"
+; (0.17-draft) by Leo. The names of outside addresses and the descriptions of the
+; overlays are Leo's too, see ALGORITHM.md. The labels are generated.
+;
+; The destination comes first. R1-RF registers (hexadecimal), PC = R0.
+; #N constant, @#N the cell at address N, (Rn) the cell at Rn, (Rn)+ the same, then Rn += 2.
+; CALL Rn,target   jump, return address in Rn       RET Rn   PC := Rn
+; JZ JL JG JGE     last result zero, negative, positive, zero or positive
+; JMASK 7,target   last result not zero, overflow included
+; ONE Rn           Rn := 1
+; FUNC Ra,#0,Rb    Rb := Rb * Ra     FUNC Ra,#1,Rb  Rb := Rb / Ra   (signed fractions)
+; .ORG gives the place in memory.bin, .PHASE the address where the code runs.
+; On the right: run address and code.
 ''',
 }
 
-os.makedirs('asm', exist_ok=True)
-for i, (dialect, render) in enumerate((('soviet', soviet), ('modern', modern))):
-    text, checked = HEAD[dialect], 0
+
+def write_soviet():
+    text = HEAD['soviet']
     for base in sorted(BLOCKS):
         slot, n = BLOCKS[base]
-        body = block(base, n, render)
+        body = block(base, n, soviet)
         bare = re.sub(r';.*', '', body)              # drop the hex column before assembling
-        assert assemble(bare, dialect) == [mem[base + k] for k in range(n)], '%s %04X' % (dialect, base)
-        checked += n
-        title = ('Блок %04X, строка таблицы %d' if i == 0 else 'Block %04X, table entry %d') % (base, slot)
-        text += '\n; ==== %s ====\n; %s\n\n%s' % (title, ABOUT[base][i], body)
-    open('asm/%s.asm' % dialect, 'w').write(text)
-    print('%s.asm: assembles back to all %d words' % (dialect, checked))
+        assert assemble(bare, encode_soviet, ('ФСТ',)) == [mem[base + k] for k in range(n)], '%04X' % base
+        text += '\n; ==== Блок %04X, строка таблицы %d ====\n; %s\n\n%s' % (base, slot, ABOUT[base][0], body)
+    open('asm/soviet.asm', 'w').write(text)
+    print('soviet.asm: assembles back to all %d words' % sum(n for _, n in BLOCKS.values()))
+
+
+def write_modern():
+    text = HEAD['modern'] + '\n        .CPU   S5-12\n        .PCREL 2\n\n'
+    for a, (name, about) in sorted(NAMES.items()):
+        text += '%-15s .EQU 0x%04X          ; %s\n' % (name, a, about)
+    text += '\n; ==== Overlay table: load address and length in words ====\n\n        .ORG   0x0000\n'
+    for i in range(16):
+        text += '        .WORD  0x%04X,0x%04X           ; %d\n' % (mem[0x800 + 2 * i], mem[0x801 + 2 * i], i)
+    for base in sorted(BLOCKS):
+        slot, n = BLOCKS[base]
+        text += '\n; ==== Overlay %d, block %04X ====\n; %s\n\n' % (slot, base, ABOUT[base][1])
+        text += '        .ORG   0x%04X\n        .PHASE 0x%04X\n' % (2 * (base - 0x800), RUN)
+        text += block(base, n, modern) + '        .DEPHASE\n'
+    text += '        .END\n'
+    open('asm/modern.asm', 'w').write(text)
+
+    # assemble the file as written, without its comments, and compare with the whole image
+    image, bare = bytearray(os.path.getsize('memory.bin')), re.sub(r';.*', '', text)
+    for part in bare.split('.ORG')[1:]:
+        org, _, rest = part.partition('\n')
+        rest = re.sub(r'\.(PHASE|DEPHASE|END)\b.*', '', rest)
+        if int(org, 16) == 0:
+            words = [int(x, 16) for x in re.findall(r'0x(\w+)', rest)]
+        else:
+            words = assemble(rest, encode_modern, ('FUNC', 'CALL', 'JMP'))
+        for k, w in enumerate(words):
+            image[int(org, 16) + 2 * k:int(org, 16) + 2 * k + 2] = w.to_bytes(2, 'big')
+    assert image == open('memory.bin', 'rb').read()
+    print('modern.asm: assembles back to memory.bin, %d bytes' % len(image))
+
+
+os.makedirs('asm', exist_ok=True)
+write_soviet()
+write_modern()

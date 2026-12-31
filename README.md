@@ -20,7 +20,7 @@ to, and what the main program, which is not on the tape, looked like.
 | `memory.txt` | The words from the seven load blocks, by address |
 | `memory.bin`, `rows.bin` | The same as binary: words from 0800, big endian; and punched rows as 3 bytes each |
 | `asm/soviet.asm` | The code in the mnemonics of the 1979 manual |
-| `asm/modern.asm` | The same code in modern-style assembly |
+| `asm/modern.asm` | The same code in the modern assembly language of Leo's S5 handbook |
 | `listing.txt` | The same code with each instruction explained |
 | `steps.txt` | The numbered test steps |
 | `ALGORITHM.md` | What each routine does, based on Leo's work |
@@ -71,7 +71,7 @@ the 1979 programming manual, «Микро-ЭВМ семейства "Элект�
 - Register 0 is the program counter, E and F are jumps forward and back with a
   result mask, and call saves the return address in a register, as in the manual.
 - The 16 registers occupy bytes 0000-001F. The code runs from 0020, just after.
-- Block 08F0 stores two readings at 0018 and 001A, then uses registers 12 and 13.
+- Block 08F0 stores two readings at 0018 and 001A, then uses registers RC and RD.
   On the С5 these are the same cells.
 - Device addresses such as EF7C and FF78 are in the manual's I/O range, E000 up.
 - The code is coherent: `0691 F7EE` counts R9 down and loops, `0614 0612`
@@ -121,6 +121,7 @@ a measuring system.
 - Row counts across the eight stitch seams come from the perforations. Film
   lost or repeated in whole index periods would not show.
 - Both assembly files assemble back to exactly the words on the tape.
+- `asm/modern.asm` agrees with Leo's own listing in every instruction and operand.
 - **Row 472 was retouched in the scan**: five holes just below a seam (columns
   12, 15, 18, 19, 20) sit in pasted dark patches. Its word, `049C` at 0977,
   should be checked against the film. The code supports it: the word completes
