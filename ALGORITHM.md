@@ -4,7 +4,7 @@
 "PI-M tape: the reverse-engineered algorithm" and "PI-M tape: semantic
 disassembly", 31 December 2026. The description of the routines, the names, the
 separate memory XM, the timer and the device roles are Leo's findings. The text here is
-a summary in our words. Our own checks and remarks are in the last two sections.
+a summary in our words. Our own checks are in the last section.
 
 Codes, addresses and constants are hexadecimal; counts and bit numbers are decimal,
 bit 0 being the lowest.
@@ -14,16 +14,16 @@ bit 0 being the lowest.
 - The load addresses count words, not bytes. Read as С5 byte addresses the blocks
   would overlap: 90 words from 0820 would run over the blocks at 0880 and 08B0.
 - They belong to a second memory, which Leo calls **XM**. Its kind is unknown.
-  The resident program copies a routine from XM to the С5's RAM at 0020 to run it.
-- A routine reaches XM only through the resident program: 10B8 loads a word, 10A4 stores one.
+  The main program copies a routine from XM to the С5's RAM at 0020 to run it.
+- A routine reaches XM only through the main program: 10B8 loads a word, 10A4 stores one.
 
 ## Commands
 
-The resident program takes commands of two words, R6 and R7. The last hex digit of
+The main program takes commands of two words, R6 and R7. The last hex digit of
 R6 is the routine number; the other digits are parameters. The setup group holds
 `F801 0331`: routine 1, all five inputs, results at XM 0331. This is inferred.
 
-| Resident entry | Use |
+| Main program entry | Use |
 | --- | --- |
 | 10B8 | R1 = XM[R1] |
 | 10A4 | XM[R5] = R1 |
@@ -108,45 +108,29 @@ good (1000) or bad (2000), and 13 looks for a bad one.
 
 ## The computer
 
-Leo concludes **С5-12 or С5-11**. In these, RAM is 128 words, enough for one routine
-at a time, and 1000 is the first ROM address and a start address. The С5-02 is possible but
-less likely: its RAM would hold all six routines at once, and it starts at 6000.
+Leo concludes that it is a **С5-12 or С5-11**:
+
+- Their RAM is 128 words, enough for one routine at a time, which explains the
+  second memory. 1000 is the first address of their ROM and a start address.
+- They have exactly two «Функция» commands, multiply and divide (1979 manual,
+  p. 34). The tape uses just these.
+- Their channels have 8 bits (p. 36), and the output of routine 1 is shifted to fit.
+- Registers can be reached through their memory addresses, as block 08F0 does.
+
+The С5-01 and С5-02 would also run the code, but have enough RAM to hold all six
+routines at once, so they are less likely.
+
 Leo's sources, which we have not seen: the С5-12 command manual (1978), the С5-11
-technical description (1976), the С5-12 operating manual (1978), and Sumin and
-Vasiliev (1983).
-
-The handbook Leo used, "Elektronika S5 Assembly Language Handbook" (0.17-draft,
-22 December 2026), adds two points. We have not seen the originals it cites.
-
-- **Later models are ruled out.** Block 08F0 reaches registers 12 and 13 through
-  their memory addresses, which the 1985 factory handbook forbids on the С5-21
-  and С5-21M. The 586/1827ВЕ1 has no «Функция» command.
-- **The published С5-11 monitor is not the missing resident program.** It also
-  starts at 1000 (Sumin and Vasiliev, table 5.1), but has only 256 words, up to
-  11FE, while the tape needs entries up to 1282. Its code at 10A4 sets a register from
-  a keyboard command and is not a store routine.
+technical description (1976), the С5-12 operating manual (1978), Sumin and
+Vasiliev (1983), and the "Elektronika S5 Assembly Language Handbook" (0.17-draft,
+2026).
 
 ## What we checked
 
 - `check_overlays.py` runs the tape words in an emulator written separately from
-  Leo's. 2400 random commands gave exactly the results described above. All
-  220 reachable instructions were executed, the same count as Leo's; the other three
-  words are filler. The resident program and devices are stand-ins, so this
-  confirms the routines, not the roles of those.
-- The last bit of a ratio with negative readings is not certain: the emulators
-  assume a rounding rule that the manuals do not state.
+  Leo's. 2400 random commands gave exactly the results described above, and all 220
+  reachable instructions were executed. The main program and the devices are
+  stand-ins, so this confirms the routines, not the roles of those.
 - The conversion by 7004 is right for all 1024 magnitudes.
-- The 1979 programming manual supports the choice of computer. The С5-01, С5-11 and
-  С5-12 have only two «Функция» commands, multiply and divide (p. 34), and the tape
-  uses just these. The same models have 8-bit channels (p. 36), one 8-bit and two
-  4-bit timers, and the С5-11 and С5-12 have 128 words of RAM (table 1).
-- The С5-01 shares those commands, channels and timers. Its 3K words of RAM
-  would hold all six routines, so it is less likely for the same reason as the С5-02.
-
-## Our remark on the test steps
-
-Leo counts one call of the six routines on the tape, `F801 0331`. That holds for words
-with column code 51. Steps 0351 and 0400-0420 also have words ending in D and 1
-(`0FFD` to `099D`, `0811`, `0821`), but with column code 20. Read as routine 13 with
-R7 = 0000, the first group would search 65,536 cells, so they are probably not
-calls of routine 13. The meaning of code 20 remains open.
+- The last bit of a ratio with negative readings is not certain, because the
+  manuals do not state the rounding.

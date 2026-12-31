@@ -3,7 +3,7 @@
 
 The description (function `expected`) follows the independent review by Leo,
 31 December 2026. The emulator is our own: it was written from the instruction
-meanings in disasm.py, not from Leo's s5emu. The resident program is not on the
+meanings in disasm.py, not from Leo's s5emu. The main program is not on the
 tape, so its routines are stand-ins that follow Leo's reading of their use.
 """
 import random

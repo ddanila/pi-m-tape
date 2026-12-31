@@ -11,7 +11,7 @@ for line in open('memory.txt'):
         if x != '----':
             mem[int(a, 16) + i] = int(x, 16)
 BLOCKS = {mem[0x800 + i]: (i // 2, mem[0x801 + i]) for i in range(0, 32, 2) if mem[0x800 + i]}
-RUN = 0x20                               # byte address where a block runs; see README
+RUN = 0x20                               # byte address where a block runs, see README
 BINARY = {1: ('С', '+'), 2: ('В', '-'), 4: ('СЛ', '|'), 5: ('УЛ', '&'), 6: ('СМ', '^'), 10: ('ПЛ', '>>'), 11: ('ЛЛ', '<<')}
 reg = lambda n: 'PC' if n == 0 else 'R%d' % n
 

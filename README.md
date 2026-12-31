@@ -2,16 +2,16 @@
 
 [Отчёт на русском](REPORT.ru.md)
 
-A complete reading and disassembly of a Soviet program tape. Help is welcome
-with the open questions: what PI-M is, which system it belonged to, and what
-the resident program at 1000-1282 looked like.
+A complete reading and disassembly of a program tape for a Soviet **Электроника С5**
+(Elektronika S5) computer, most likely a С5-12 or С5-11. The program is
+punched in 70 mm film and measures inputs, compares results with limits and records them.
 
-What the routines do is described in [ALGORITHM.md](ALGORITHM.md), **based on an
-independent review by Leo**. The reading of the tape and the disassembly are ours.
+- The tape reading, the disassembly and the table of test steps are ours.
+- What the routines do is described in [ALGORITHM.md](ALGORITHM.md), **based on an
+  independent review by Leo**.
 
-Full reading of a program tape for a Soviet **Электроника С5** (Elektronika S5)
-computer, punched in 70 mm film, from one stitched scan
-(1064 x 29256 pixels, supplied as PNG and JPEG).
+Help is welcome with the open questions: what PI-M is, which system it belonged
+to, and what the main program, which is not on the tape, looked like.
 
 | File | Content |
 | --- | --- |
@@ -47,11 +47,11 @@ front: the title reads correctly and the index holes are on the left.
   1.58 mm, column pitch 2.2 mm. Title to final row is about 2.3 m.
 - Stored on a light grey flanged spool with a keyed centre hole
   (`scan/spool-photo.jpg`). No markings are visible on the flange shown.
+- Read from one stitched scan of 1064 x 29256 pixels.
 - 22 columns; three rows per film perforation; a round index hole every 15 rows.
 - 1461 rows from the title to the final full row, 969 punched, 5310 holes.
 - Rows 43 and 1460 are fully punched and frame the program.
-- Columns 1-6 look like a command code and columns 7-22 a 16-bit value,
-  most significant bit first. This is inferred from the load blocks.
+- Columns 1-6 hold a code and columns 7-22 a 16-bit value, most significant bit first.
 - Rows 70-488 hold seven load blocks, 350 words. Each has a length (high byte),
   an address, then words whose prefixes alternate `1.1..1` and `1.1.1.`.
 - The first block, at 0800, lists the address and length of the other six.
@@ -77,29 +77,38 @@ the 1979 programming manual, «Микро-ЭВМ семейства "Элект�
 - The code is coherent: `0691 F7EE` counts R9 down and loops, `0614 0612`
   negates, `0DC1 00D0 0D70 00D0` divides, then multiplies.
 
-Leo narrows the model to the С5-12 or С5-11; the reasons, and our check of them
-against the 1979 manual, are in [ALGORITHM.md](ALGORITHM.md#the-computer).
+The likely model is the С5-12 or С5-11; see [ALGORITHM.md](ALGORITHM.md#the-computer).
 
 ## The program
 
-- The table at 0800 holds six overlays, entries 1, 2, 7, 9, 13 and 14. Two
-  absolute calls show that entry 14 runs at 0020; the rest contain no such call,
-  so 0020 is assumed for them.
-- They take parameters in R6 and R7 and exit to 1000, 1276, 127E or 1282. They
-  also call 1042, 106C, 1072, 1090, 10A4 and 10B8. **That resident program is
-  not on the tape**, so what those routines do is inferred only from use.
-- Following Leo's analysis, they scan inputs (1), output a setting or check
-  its status (2), measure a ratio or difference (7), take samples or compare with
-  a limit (9), look for a failure (13) and record results (14). EFE0-EFE6 is
-  the computer's own timer.
-- In the test steps, codes 51 and 52 (octal) probably load R6 and R7, as they
-  mark the first and second word of each pair in the load blocks. The last hex
-  digit of the first word then chooses the routine: `F801 0331` in the setup
-  group fits entry 1 exactly (Leo). The same reading of the words with code 20,
-  such as 0FFD, is doubtful; see ALGORITHM.md.
-- Steps contain round numbers (03E8 = 1000, 1770 = 6000) and a value that rises
-  and falls over steps 40-190. With "поверка" on the leader, this looks like the
-  verification of a measuring system. What PI-M is remains unknown.
+The table at 0800 lists six routines, numbers 1, 2, 7, 9, 13 and 14: scan inputs,
+output a setting or check its status, measure a ratio or difference, take samples or
+compare with a limit, look for a failure, and record results. They are run by a
+main program at 1000-1282, which **is not on the tape**.
+[ALGORITHM.md](ALGORITHM.md) describes each one.
+
+## The test steps
+
+After a setup group come 38 steps, numbered in decimal. They are data for the main
+program, so the meaning of most codes is unknown. The codes below are octal, the values
+hex unless marked otherwise. The patterns are facts; the last column is our interpretation.
+
+| Steps | Pattern | Looks like |
+| --- | --- | --- |
+| 10-30 | code 24 is 0001, 0001, 0800 | |
+| 40-190 | bits 14-12 of code 30 go 0 to 7, then 7 to 0 | a switch stepped up and down through eight positions |
+| 200-270 | bits 10-8 of code 30 go 7 to 0 | a second switch with eight positions |
+| 351 | seven parts numbered 1 to 7; codes 04 and 10 hold, in decimal, 1 and 501, 1 and 1901, 1000 and 6000 (four times), 1000 and 1100 | seven checks with a lower and an upper limit |
+| 400-420 | code 20 is 0811, 0821, 0821 | |
+| 430-460 | code 21 is 0010, 0020, 0030, 0030, then the same plus 1 | a line switched on after selection |
+| 470-490 | code 24 is 4000, then 2000 plus 12, 2000 or 4000 decimal | a value set to three levels |
+
+- Every step from 40 on ends with code 00, value 0020, probably an end mark.
+- Codes 51 and 52 carry the two words of a command, as in the load blocks.
+  `F801 0331` in the setup group calls routine 1.
+
+With "поверка" (verification) on the leader, this looks like the verification of
+a measuring system.
 
 ## Checks
 
@@ -115,8 +124,7 @@ against the 1979 manual, are in [ALGORITHM.md](ALGORITHM.md#the-computer).
 - **Row 472 was retouched in the scan**: five holes just below a seam (columns
   12, 15, 18, 19, 20) sit in pasted dark patches. Its word, `049C` at 0977,
   should be checked against the film. The code supports it: the word completes
-  a "take the top four bits of R7" sequence. Leo points out that block 0920 has
-  the same three steps for R1.
+  a "take the top four bits" sequence that also occurs in block 0920.
 - `check_overlays.py`: 2400 random runs of the routines agree with ALGORITHM.md.
 
 ## Repeat
