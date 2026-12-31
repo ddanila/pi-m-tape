@@ -138,3 +138,9 @@ python3 disasm.py
 python3 asm.py
 python3 check_overlays.py
 ```
+
+## License
+
+The scripts, reports, decoded data tables and assembly files are distributed under
+[GPL v3](LICENSE). This does not cover the original program recorded on the tape,
+whose authors are unknown, or Leo's own documents, which are not included here.
