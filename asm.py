@@ -17,12 +17,12 @@ for line in open('memory.txt'):
 BLOCKS = {mem[0x800 + i]: (i // 2, mem[0x801 + i]) for i in range(0, 32, 2) if mem[0x800 + i]}
 RUN = 0x20
 ABOUT = {
-    0x820: ('Вывод на устройство EFE0-EFE6 с ожиданием ответа', 'Send values to device EFE0-EFE6, waiting for each reply'),
-    0x880: ('Проверка пяти старших разрядов ОР6, вывод на FF78', 'Test the top five bits of r6, driving output FF78'),
-    0x8B0: ('Выбор действия по разряду 0080 в ОР6', 'Choose an action by bit 0080 of r6'),
+    0x820: ('Запись результатов на регистратор (код BB), выдержки по таймеру EFE0-EFE6', 'Record results on a recorder (code BB), timed by the timer at EFE0-EFE6'),
+    0x880: ('Опрос до пяти входов, выбор входа через FF78', 'Scan up to five inputs, selected through output FF78'),
+    0x8B0: ('Вывод уставки или проверка состояния', 'Output a setting, or check the status'),
     0x8F0: ('Два отсчёта: отношение, умноженное на ОР7, или разность', 'Two readings: ratio times r7, or difference'),
-    0x920: ('Отсчёты по готовности EF7C или сравнение двух величин', 'Readings paced by EF7C, or comparison of two values'),
-    0x970: ('Просмотр группы ячеек до значения 2000', 'Scan a run of cells for the value 2000'),
+    0x920: ('Отсчёты по сигналу EF7C или сравнение с допуском', 'Samples paced by EF7C, or comparison with a limit'),
+    0x970: ('Поиск отметки «не годен» (2000)', 'Look for a "bad" mark (2000)'),
 }
 S_OP = {1: 'С', 2: 'В', 3: 'СР', 4: 'СЛ', 5: 'УЛ', 6: 'СМ', 7: 'ПЕ', 8: 'ВБ', 9: 'ГР', 10: 'ПЛ', 11: 'ЛЛ', 12: 'ПП', 13: 'Ц'}
 S_SP = {2: 'АП', 3: 'ЛЛН', 4: 'ЛПН'}
@@ -226,6 +226,7 @@ HEAD = {
 ; РОР работа с регистром: разряды 8 - обнулить, 4 - инвертировать, 2 - прибавить 1, 1 - вычесть 1
 ; ФСТ функция: УМН или ДЕЛ; второй регистр изменяется
 ; ext_NNNN - адрес вне ленты. Справа: адрес выполнения и код.
+; Назначение блоков описано по работе Leo, см. ALGORITHM.md.
 ''',
     'modern': '''; PI-M: Elektronika S5 (Электроника С5) code in modern-style assembly.
 ; The notation is this project's own; destination comes first.
@@ -237,6 +238,7 @@ HEAD = {
 ; TST r   set flags from r (AND r, r)               SET1 r   r = 1    NEG r   r = -r
 ; MULF, DIVF   signed fractions                     NOP      8000, pc = pc
 ; ext_NNNN is an address not on the tape. On the right: run address and code.
+; Block descriptions are based on the work of Leo, see ALGORITHM.md.
 ''',
 }
 

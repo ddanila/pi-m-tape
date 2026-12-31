@@ -107,4 +107,5 @@ def main():
     print(head[3][2:])
 
 
-main()
+if __name__ == '__main__':
+    main()

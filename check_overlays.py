@@ -1,0 +1,246 @@
+#!/usr/bin/env python3
+"""Run the six overlays from memory.txt and compare them with a description.
+
+The description (function `expected`) follows the independent review by Leo,
+31 December 2026. The emulator is our own: it was written from the instruction
+meanings in disasm.py, not from Leo's s5emu. The resident program is not on the
+tape, so its routines are stand-ins that follow Leo's reading of their use.
+"""
+import random
+from disasm import mem, BLOCKS, RUN
+
+ENTRY = {slot: (base, n) for base, (slot, n) in BLOCKS.items()}
+CONTROL = 0xFF00                                    # any free address for the cell at R4
+EXITS = (0x1000, 0x1276, 0x127E, 0x1282)
+signed = lambda v: v - 0x10000 if v & 0x8000 else v
+
+
+def run(slot, r6, r7, xm, readings, seen):
+    base, n = ENTRY[slot]
+    ram = [0] * 128
+    for i in range(n):
+        ram[RUN // 2 + i] = mem[base + i]
+    log, readings, polls = [], iter(readings), [0]
+    flag = 0                                        # 0 zero, 1 negative, 2 positive, 3 overflow
+
+    def load(a):
+        if a < 256:
+            return ram[a // 2]
+        if a == 0xEF7C:                             # paced input: each wait passes on its second poll
+            polls[0] += 1
+            return 0x20 if polls[0] // 2 % 2 == 0 else 0
+        if a == 0xEFE6:
+            polls[0] += 1
+            return polls[0] % 3 == 0
+        raise ValueError('read %04X' % a)
+
+    def store(a, v):
+        if a < 256:
+            ram[a // 2] = v
+        else:
+            log.append((a, v))
+
+    def result(v):
+        nonlocal flag
+        flag = 0 if v & 0xFFFF == 0 else 1 if v & 0x8000 else 2
+        return v & 0xFFFF
+
+    def add(a, b):
+        nonlocal flag
+        v = result(a + b)
+        if not -0x8000 <= signed(a) + signed(b) < 0x8000:
+            flag = 3
+        return v
+
+    ram[4], ram[6], ram[7], ram[0] = CONTROL, r6, r7, RUN
+    for _ in range(400000):
+        pc = ram[0]
+        if pc >= 0x1000:
+            if pc in EXITS:
+                return pc, ram, log
+            if pc == 0x10B8:
+                ram[1] = xm.get(ram[1], 0)
+            elif pc == 0x10A4:
+                xm[ram[5]] = ram[1]
+            elif pc == 0x106C:
+                ram[1] = next(readings)
+                log.append(('read', ram[3]))
+            elif pc == 0x1090:
+                log.append(('write', ram[3], ram[1]))
+            elif pc == 0x1042:
+                log.append(('command', ram[3]))
+            elif pc != 0x1072:
+                raise ValueError('call %04X' % pc)
+            ram[0] = ram[2]
+            continue
+        seen.add((slot, pc))
+        w = ram[pc // 2]
+        ram[0] = pc + 2
+        op, mod, a, b = w >> 12, w >> 8 & 15, w >> 4 & 15, w & 15
+        if op >= 14:
+            if mod >> (3 - flag) & 1:
+                ram[0] += (w & 255) - (256 if op == 15 else 0)
+            continue
+        if op == 0:
+            if mod == 3:
+                ram[a] = result(ram[a] << b)
+            elif mod == 4:
+                ram[a] = result(ram[a] >> b)
+            elif mod == 6:
+                v = 0 if b & 8 else ram[a]
+                v = v ^ 0xFFFF if b & 4 else v
+                ram[a] = add(v, 1 if b & 2 else 0xFFFF if b & 1 else 0)
+            elif mod == 13:
+                r, d = ram[ram[0] // 2] >> 4 & 15, signed(ram[a])
+                ram[0] += 2
+                v = signed(ram[r])
+                if b:                               # p. 42: 0 if the dividend is not smaller
+                    q = 0 if abs(v) >= abs(d) else int(abs(v) * 32768 // abs(d)) * (1 if v * d >= 0 else -1)
+                else:
+                    q = v * d >> 15
+                ram[r] = result(q)
+            else:
+                raise ValueError('%04X' % w)
+            continue
+        if mod == 1 and b == 0 or mod == 5 and b == 0:
+            word = ram[ram[0] // 2]
+            ram[0] += 2
+            where = word if mod == 5 else None
+            get = lambda: load(word) if mod == 5 else word
+        elif mod == 0:
+            where, get = 2 * b, lambda: ram[b]
+        elif mod == 1:
+            where = ram[b]
+            ram[b] += 2
+            get = lambda: load(where)
+        elif mod == 4:
+            where, get = ram[b], lambda: load(ram[b])
+        else:
+            raise ValueError('%04X' % w)
+        if op == 9:
+            store(where, ram[a])
+        elif op == 8:
+            ram[a] = get()
+        elif op == 12:
+            target = get()
+            ram[a] = ram[0]
+            ram[0] = target
+        elif op == 1:
+            ram[a] = add(ram[a], get())
+        elif op in (2, 3):
+            v = get()
+            d = signed(ram[a]) - signed(v)
+            r = result(d)
+            flag = flag if -0x8000 <= d < 0x8000 else 3
+            if op == 2:
+                ram[a] = r
+        elif op == 4:
+            ram[a] = result(ram[a] | get())
+        elif op == 5:
+            ram[a] = result(ram[a] & get())
+        elif op == 11:
+            ram[a] = result(ram[a] << get())
+        else:
+            raise ValueError('%04X' % w)
+    raise RuntimeError('no exit')
+
+
+def fix(v):
+    return v + 0x7004 & 0xFFFF if v & 0x8000 else v
+
+
+def expected(slot, r6, r7, xm, rd):
+    """Exit address, writes to devices; changes xm. Description by Leo."""
+    rd, out, leave = iter(rd), [], 0x1000
+    if slot == 1:
+        for bit in range(15, 10, -1):
+            if r6 >> bit & 1:
+                out.append((0xFF78, (~(1 << bit) & 0xFFFF) >> 8))
+                xm[r7] = next(rd)
+                r7 = r7 + 1 & 0xFFFF
+    elif slot == 2:
+        w = xm.get(r7, 0)
+        if r6 & 0x80:
+            leave = 0x1276
+            if next(rd) & 0x3000 != 0x1000:
+                xm[r7] = w | 0x800
+        else:
+            v = w & 0x3FF
+            if w & 0x800:
+                v = v * 0x400 if v < 0x10 else 0x4000
+            out.append(('write', 0xBA, v))
+    elif slot == 7:
+        a, b = fix(next(rd)), fix(next(rd))
+        if r6 & 0x10:
+            r = a - b
+        else:
+            x, y = signed(a), signed(b)
+            q = 0 if abs(y) >= abs(x) else abs(y) * 32768 // abs(x) * (1 if x * y >= 0 else -1)
+            r = q * signed(r7) >> 15
+        xm[r6 >> 8 & 15] = r & 0xFFFF
+    elif slot == 9:
+        n, m = r6 >> 8 & 15, r6 >> 4 & 15
+        if m == 0:
+            for _ in range(n):
+                next(rd)
+                xm[r7] = fix(next(rd))
+                r7 = r7 + 1 & 0xFFFF
+        else:
+            d = abs(signed(xm.get(m, 0)) - signed(xm.get(n, 0)))
+            xm[r7 & 0xFFF] = 0x1000 if d <= signed(xm.get(r7 >> 12, 0)) else 0x2000
+    elif slot == 13:
+        a = r6 >> 4 & 0xFF
+        bad = any(xm.get(a + i, 0) == 0x2000 for i in range(r7 >> 12))
+        leave = 0x1282 if bad else 0x127E
+    else:
+        words = [1 << (r7 & 15)] + [xm.get(0x331 + i, 0) for i in range(21)]
+        words += [xm.get((r7 >> 4) + i, 0) for i in range(r6 >> 8)]
+        for w in words:
+            out += [('write', 0xBB, 0xA000 | w & g) for g in (7, 0x38, 0x1C0) if w & g]
+            out.append(('write', 0xBB, 0xE000 | w & 0xE00))
+    return leave, out
+
+
+def main():
+    rnd, seen, runs = random.Random(1), set(), 0
+    for slot in ENTRY:
+        for _ in range(400):
+            r6, r7 = rnd.randrange(65536), rnd.randrange(65536)
+            if slot == 9 and r6 & 0xF0 == 0 and r6 & 0xF00 == 0:
+                r6 |= 0x100                         # a zero count means 65536 passes
+            if slot == 9 and rnd.random() < .4:
+                r6 = r6 & 0xFF0F | (0 if r6 & 0xF00 else 0x10)
+            if slot == 13 and r7 < 0x1000:
+                r7 |= 0x1000
+            if slot == 14:
+                r6 = r6 & 0xFF | rnd.randrange(1, 12) << 8
+            # cells stay below 4000 in size so that differences do not overflow
+            xm = {a: rnd.randrange(-0x2000, 0x2000) & 0xFFFF for a in range(0x400)}
+            xm.update({r7: rnd.randrange(65536), r7 >> 12: rnd.randrange(0x2000)} if slot in (2, 9) else {})
+            for i in range(16):                     # keep the 16 result cells in range for entry 9
+                xm[i] = rnd.randrange(-0x2000, 0x2000) & 0xFFFF
+            n, m = r6 >> 8 & 15, r6 >> 4 & 15
+            if slot == 9 and m and r7 >> 12 not in (n, m) and rnd.random() < .3:
+                xm[r7 >> 12] = abs(signed(xm[m]) - signed(xm[n]))   # exactly at the limit
+            if slot == 13:
+                for i in range(256 + 16):
+                    xm[i] = 0x2000 if rnd.random() < .08 else 0x1000
+            if slot == 14:
+                for i in range(12):
+                    xm[(r7 >> 4) + i] = rnd.randrange(65536)
+            rd = [rnd.choice((0, 0x8000)) | rnd.randrange(1024) << 2 for _ in range(40)]
+            if slot == 2:
+                rd = [rnd.randrange(65536) for _ in rd]
+            want = dict(xm)
+            leave, out = expected(slot, r6, r7, want, rd)
+            pc, ram, log = run(slot, r6, r7, xm, rd, seen)
+            got = [e for e in log if e[0] in ('write', 0xFF78)]
+            assert (pc, got, xm) == (leave, out, want), 'entry %d R6=%04X R7=%04X' % (slot, r6, r7)
+            runs += 1
+    # negative readings: ones' complement in, two's complement out
+    assert all(signed(fix(0x8000 | (1023 - m) << 2)) == -4 * m for m in range(1024))
+    print('%d runs, no difference; %d different instructions executed' % (runs, len(seen)))
+
+
+if __name__ == '__main__':
+    main()

@@ -4,7 +4,10 @@
 
 A complete reading and disassembly of a Soviet program tape. Help is welcome
 with the open questions: what PI-M is, which system it belonged to, and what
-the resident program at 1000-1282 does.
+the resident program at 1000-1282 looked like.
+
+What the routines do is described in [ALGORITHM.md](ALGORITHM.md), **based on an
+independent review by Leo**. The reading of the tape and the disassembly are ours.
 
 Full reading of a program tape for a Soviet **Электроника С5** (Elektronika S5)
 computer, punched in 70 mm film, from one stitched scan
@@ -20,6 +23,8 @@ computer, punched in 70 mm film, from one stitched scan
 | `asm/modern.asm` | The same code in modern-style assembly |
 | `listing.txt` | The same code with each instruction explained |
 | `steps.txt` | The numbered test steps |
+| `ALGORITHM.md` | What each routine does, based on Leo's work |
+| `check_overlays.py` | Runs the routines and compares them with that description |
 | `scan/` | JPEG scan, photos and checksums; the 60 MB PNG is not in the repository |
 
 ## Leader
@@ -60,7 +65,8 @@ the 1979 programming manual, «Микро-ЭВМ семейства "Элект�
 по программированию», from [this archive](http://www.leningrad.su/files/c5-2200.rar)
 (`C5-2200 PRG.djvu`). Evidence:
 
-- All 318 code words decode as valid instructions, with none left over.
+- The 318 code words decode as valid instructions, except two zero words that
+  pad blocks 0880 and 08F0 to an even length.
 - Every jump and call inside a block lands on an instruction.
 - Register 0 is the program counter, E and F are jumps forward and back with a
   result mask, and call saves the return address in a register, as in the manual.
@@ -71,7 +77,8 @@ the 1979 programming manual, «Микро-ЭВМ семейства "Элект�
 - The code is coherent: `0691 F7EE` counts R9 down and loops, `0614 0612`
   negates, `0DC1 00D0 0D70 00D0` divides, then multiplies.
 
-The model within the family is not known.
+Leo narrows the model to the С5-12 or С5-11; the reasons, and our check of them
+against the 1979 manual, are in [ALGORITHM.md](ALGORITHM.md#the-computer).
 
 ## The program
 
@@ -81,15 +88,15 @@ The model within the family is not known.
 - They take parameters in R6 and R7 and exit to 1000, 1276, 127E or 1282. They
   also call 1042, 106C, 1072, 1090, 10A4 and 10B8. **That resident program is
   not on the tape**, so what those routines do is inferred only from use.
-- Entry 9 waits on bit 0020 of input EF7C between readings, or compares two
-  values and picks 1000 or 2000. Entry 7 takes two readings and stores either
-  their ratio times R7 or their difference.
-- Entry 1 tests the top five bits of R6 one by one and drives output FF78.
-  Entry 14 drives EFE0-EFE6 and waits for EFE6 to become nonzero.
+- Following Leo's analysis, they scan inputs (1), output a setting or check
+  its status (2), measure a ratio or difference (7), take samples or compare with
+  a limit (9), look for a failure (13) and record results (14). EFE0-EFE6 is
+  the computer's own timer.
 - In the test steps, codes 51 and 52 (octal) probably load R6 and R7, as they
   mark the first and second word of each pair in the load blocks. The last hex
-  digit of the first word may then choose the routine: 0FFD entry 13, 0811
-  entry 1. This is a hypothesis.
+  digit of the first word then chooses the routine: `F801 0331` in the setup
+  group fits entry 1 exactly (Leo). The same reading of the words with code 20,
+  such as 0FFD, is doubtful; see ALGORITHM.md.
 - Steps contain round numbers (03E8 = 1000, 1770 = 6000) and a value that rises
   and falls over steps 40-190. With "поверка" on the leader, this looks like the
   verification of a measuring system. What PI-M is remains unknown.
@@ -108,7 +115,9 @@ The model within the family is not known.
 - **Row 472 was retouched in the scan**: five holes just below a seam (columns
   12, 15, 18, 19, 20) sit in pasted dark patches. Its word, `049C` at 0977,
   should be checked against the film. The code supports it: the word completes
-  a "take the top four bits of R7" sequence.
+  a "take the top four bits of R7" sequence. Leo points out that block 0920 has
+  the same three steps for R1.
+- `check_overlays.py`: 2400 random runs of the routines agree with ALGORITHM.md.
 
 ## Repeat
 
@@ -119,4 +128,5 @@ python3 export.py
 python3 analyse.py
 python3 disasm.py
 python3 asm.py
+python3 check_overlays.py
 ```

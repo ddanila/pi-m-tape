@@ -8,9 +8,10 @@
 ; TST r   set flags from r (AND r, r)               SET1 r   r = 1    NEG r   r = -r
 ; MULF, DIVF   signed fractions                     NOP      8000, pc = pc
 ; ext_NNNN is an address not on the tape. On the right: run address and code.
+; Block descriptions are based on the work of Leo, see ALGORITHM.md.
 
 ; ==== Block 0820, table entry 14 ====
-; Send values to device EFE0-EFE6, waiting for each reply
+; Record results on a recorder (code BB), timed by the timer at EFE0-EFE6
 
         SET1   r14                    ; 0020  06EA
         MOV    r8, r7                 ; 0022  8087
@@ -87,7 +88,7 @@ L_00D2:
         RET    r12                    ; 00D2  800C
 
 ; ==== Block 0880, table entry 1 ====
-; Test the top five bits of r6, driving output FF78
+; Scan up to five inputs, selected through output FF78
 
         MOV    r9, #0x8000            ; 0020  8190 8000
 L_0024:
@@ -125,7 +126,7 @@ L_0066:
         .word  0x0000                 ; 006A  0000
 
 ; ==== Block 08B0, table entry 2 ====
-; Choose an action by bit 0080 of r6
+; Output a setting, or check the status
 
         MOV    r5, r6                 ; 0020  8056
         AND    r5, #0x0080            ; 0022  5150 0080
@@ -206,7 +207,7 @@ L_0074:
         .word  0x0000                 ; 007A  0000
 
 ; ==== Block 0920, table entry 9 ====
-; Readings paced by EF7C, or comparison of two values
+; Samples paced by EF7C, or comparison with a limit
 
         MOV    r13, r6                ; 0020  80D6
         AND    r13, #0x0F00           ; 0022  51D0 0F00
@@ -269,7 +270,7 @@ L_00A8:
         BRA    L_0070                 ; 00AE  FFC0
 
 ; ==== Block 0970, table entry 13 ====
-; Scan a run of cells for the value 2000
+; Look for a "bad" mark (2000)
 
         MOV    r10, r6                ; 0020  80A6
         AND    r10, #0x0FF0           ; 0022  51A0 0FF0
