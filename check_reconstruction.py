@@ -3,6 +3,7 @@
 
 from collections import Counter
 
+from card import recorder_words
 from check_overlays import ENTRY, expected, mem, run
 from diagnose_overlays import load_cases
 from disasm import RUN, decode
@@ -29,21 +30,6 @@ def command_pairs():
         elif pending is not None:
             between.append(code)
     assert pending is None
-
-
-def recorder_words(log):
-    """Undo BB's sparse three-bit groups, closing each word at the E tag."""
-    value = 0
-    for event in log:
-        if event[0] != 'write':
-            continue
-        _, device, item = event
-        assert device == 0xBB and item >> 12 in (0xA, 0xE)
-        value |= item & 0xFFF
-        if item >> 12 == 0xE:
-            yield value
-            value = 0
-    assert value == 0
 
 
 def check_dispatch():

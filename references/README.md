@@ -2,6 +2,26 @@
 
 [Hardware findings and measurements](HARDWARE.md) · [Earlier МПСС editions](mpss/README.md) · [Overlay experiments](mpss/RECONSTRUCTION.md)
 
+## Р1-М and УСК-6
+
+[Identification and card reconstruction](USK6.md) · [Decoder](../card.py)
+
+- Ипполитов, Кучевский, Юдин, *Методы и средства объективного контроля*
+  (Воронеж, 2011), §5.2.2. [Russian selection](usk6/mk.md) ·
+  [Original pages 173–177](usk6/173-177.pdf) · [University PDF](https://fs.guap.ru/uvc/meth/5_3.pdf).
+  The five page images match at 300 dpi. Full source SHA-256
+  `71d7139fb79d5368ae80b87ac2e4e1531ee31a619313961fcb5266738fcad0ae`.
+- *Бортовой комплекс самолётовождения, прицеливания и управления вооружением
+  самолёта МиГ-29Б*, §8.3. [Russian selection and card table](usk6/card.md) ·
+  [Online edition](https://djvu.online/file/CunFc0asWr5Zm).
+  Original WebP pages [392](usk6/392.webp), [393](usk6/393.webp),
+  [394](usk6/394.webp), [395](usk6/395.webp) correspond to viewer
+  images 393–396. The [card layout page](https://djvu.online/jpg1/C/u/n/CunFc0asWr5Zm/395.webp)
+  is the basis for the column numbers.
+
+Both texts are edited technical selections checked against the page
+images. The scans keep neighboring material and the original diagrams.
+
 ## Электроника С5-12
 
 [Russian reading edition](s5-12/manual.md) · [Complete factory scans](s5-12/scans.djvu) · [Source DjVu](https://dekatronpc.com/images/1/1c/C5-12.djvu)

@@ -9,15 +9,15 @@
   0022  0821  0118  8087       ВБ   R8 = R7
   0024  0822  0119  5180 000F  УЛ   R8 = R8 & #000F
   0028  0824  0121  B0E8       ЛЛ   RE = RE << R8
-  002A  0825  0122  C1C0 005E  ПП   call 005E, return address in RC
-  002E  0827  0124  8180 0331  ВБ   R8 = #0331
-  0032  0829  0126  8190 0015  ВБ   R9 = #0015
+  002A  0825  0122  C1C0 005E  ПП   call 005E, return address in RC  ; one-hot marker, candidate card number in column 1
+  002E  0827  0124  8180 0331  ВБ   R8 = #0331  ; first five XM cells also written by setup F801 0331
+  0032  0829  0126  8190 0015  ВБ   R9 = #0015  ; 21 fixed words, candidate card columns 2-22
   0036  082B  0128  C1A0 004A  ПП   call 004A, return address in RA
   003A  082D  0130  8087       ВБ   R8 = R7
   003C  082E  0131  0484       ЛПН  R8 >>= 4
   003E  082F  0132  8096       ВБ   R9 = R6
   0040  0830  0133  0498       ЛПН  R9 >>= 8
-  0042  0831  0134  C1A0 004A  ПП   call 004A, return address in RA
+  0042  0831  0134  C1A0 004A  ПП   call 004A, return address in RA  ; variable block starts at candidate column 23, count 58 would fill card
   0046  0833  0136  8100 1000  ВБ   goto 1000
 > 004A  0835  0138  8018       ВБ   R1 = R8
   004C  0836  0139  C120 10B8  ПП   call 10B8, return address in R2  ; read XM[R8] for recorder
@@ -41,7 +41,7 @@
 > 007C  084E  0163  81B0 00F4  ВБ   RB = #00F4
   0080  0850  0165  801F       ВБ   R1 = RF
   0082  0851  0166  8130 00BB  ВБ   R3 = #00BB
-  0086  0853  0168  C120 1090  ПП   call 1090, return address in R2  ; send RF to 00BB before timer setup
+  0086  0853  0168  C120 1090  ПП   call 1090, return address in R2  ; send RF to 00BB, probable card punch, before timer setup
   008A  0855  0170  9434       ГР   [R4] = R3
 > 008C  0856  0171  9530 EFFE  ГР   [EFFE] = R3  ; reset all timer channels by access; RB=00F4 item or 00F0 pause
   0090  0858  0173  9530 EFE6  ГР   [EFE6] = R3  ; program C (R3=00BB if preserved by 1090)
@@ -64,7 +64,7 @@
   00C2  0871  0198  81B0 00F0  ВБ   RB = #00F0
   00C6  0873  0200  FFC4       ПН   goto 008C
 > 00C8  0874  0201  51F0 0E00  УЛ   RF = RF & #0E00
-  00CC  0876  0203  41F0 E000  СЛ   RF = RF | #E000
+  00CC  0876  0203  41F0 E000  СЛ   RF = RF | #E000  ; E tag ends a 12-bit group even for a blank column
   00D0  0878  0205  FFAA       ПН   goto 007C
 > 00D2  0879  0206  800C       ВБ   goto RC
 

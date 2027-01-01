@@ -3,15 +3,21 @@
 [Отчёт на русском](REPORT.ru.md)
 
 A complete reading and disassembly of a program tape for a Soviet **Электроника С5**
-(Elektronika S5) computer, most likely a С5-12 or С5-11. The program is
+(Elektronika S5) computer, most likely a С5-12. The program is
 punched in 70 mm film and measures inputs, compares results with limits and records them.
 
 - The tape reading, the disassembly and the table of test steps are ours.
 - What the routines do is described in [ALGORITHM.md](ALGORITHM.md), **based on an
   independent review by Leo**.
 
-Help is welcome with the open questions: what PI-M is, which system it belonged
-to, and what the main program, which is not on the tape, looked like.
+**PI-M probably means Р1-М**, the measurement and control unit in
+УСК-6 aircraft ground test equipment. A [textbook diagram](references/usk6/173-177.pdf#page=4)
+names it in a system using С5-12 and punched tape. A [second source](references/usk6/394.webp)
+describes the output card. Its first six columns fit the recorder's
+single mark followed by five setup readings. [Evidence, limitations and card map](references/USK6.md).
+
+A matching program list, a used card, a photo of the ФСМ reader or the
+resident ROM could help identify this specific tape and its host.
 
 | File | Content |
 | --- | --- |
@@ -25,6 +31,8 @@ to, and what the main program, which is not on the tape, looked like.
 | `steps.txt` | The numbered test steps |
 | `ALGORITHM.md` | What each routine does, based on Leo's work |
 | `check_overlays.py` | Runs the routines and compares them with that description |
+| [card.py](card.py) | Decode BB writes from a slot 14 trace into candidate card columns |
+| [check_card.py](check_card.py) | Test the УСК-6 layout, fault marks and all 4096 column masks |
 | [check_commands.py](check_commands.py) | Tests task banks, a period loader, branch masks, Q15 flags and setting widths |
 | [check_s5.py](check_s5.py) | Checks С5-12 port use, ROM offsets, XM mapping and variable input signals |
 | [check_reconstruction.py](check_reconstruction.py) | Tests RAM placement, dispatch, shared XM and the retouched shift |
@@ -86,7 +94,7 @@ the 1979 programming manual, «Микро-ЭВМ семейства "Элект�
 - The code is coherent: `0691 F7EE` counts R9 down and loops, `0614 0612`
   negates, `0DC1 00D0 0D70 00D0` divides, then multiplies.
 
-The likely model is the С5-12 or С5-11; see [ALGORITHM.md](ALGORITHM.md#the-computer).
+The [code also fits the С5-11](ALGORITHM.md#the-computer). The УСК-6 documentation favors the С5-12.
 
 ## The program
 
@@ -177,6 +185,8 @@ python3 check_diagnostics.py
 python3 check_reconstruction.py
 python3 check_s5.py
 python3 check_commands.py
+python3 check_card.py
+python3 diagnose_overlays.py trace --case record-results | python3 card.py
 python3 diagnose_overlays.py check
 python3 references/check_sources.py
 python3 references/mpss/check_references.py
@@ -186,6 +196,6 @@ python3 references/mpss/check_references.py
 
 The scripts, reports, decoded data tables and assembly files are distributed under
 [GPL v3](LICENSE). This does not cover the original program recorded on the tape,
-whose authors are unknown, or Leo's own documents, which are not included here.
+whose authors are unknown, the archived publications or Leo's own documents.
 The manual and journal scans, transcriptions and source-derived figures under
 `references` retain their original rights and are outside the GPL grant.

@@ -64,15 +64,15 @@ DOUT1           .EQU 0xFF78          ; ЦВых1, replace byte
         MOV    R8,R7                   ; 0022  8087
         AND    R8,#0x000F              ; 0024  5180 000F
         SHL    RE,R8                   ; 0028  B0E8
-        CALL   RC,OV14_SUB_005E        ; 002A  C1C0 005E
-        MOV    R8,#0x0331              ; 002E  8180 0331
-        MOV    R9,#0x0015              ; 0032  8190 0015
+        CALL   RC,OV14_SUB_005E        ; 002A  C1C0 005E  ; one-hot marker, candidate card number in column 1
+        MOV    R8,#0x0331              ; 002E  8180 0331  ; first five XM cells also written by setup F801 0331
+        MOV    R9,#0x0015              ; 0032  8190 0015  ; 21 fixed words, candidate card columns 2-22
         CALL   RA,OV14_SUB_004A        ; 0036  C1A0 004A
         MOV    R8,R7                   ; 003A  8087
         SHR    R8,#4                   ; 003C  0484
         MOV    R9,R6                   ; 003E  8096
         SHR    R9,#8                   ; 0040  0498
-        CALL   RA,OV14_SUB_004A        ; 0042  C1A0 004A
+        CALL   RA,OV14_SUB_004A        ; 0042  C1A0 004A  ; variable block starts at candidate column 23, count 58 would fill card
         JMP    RES_NEXT                ; 0046  8100 1000
 OV14_SUB_004A:
         MOV    R1,R8                   ; 004A  8018
@@ -102,7 +102,7 @@ OV14_007C:
         MOV    RB,#0x00F4              ; 007C  81B0 00F4
         MOV    R1,RF                   ; 0080  801F
         MOV    R3,#0x00BB              ; 0082  8130 00BB
-        CALL   R2,RES_WRITE            ; 0086  C120 1090  ; send RF to 00BB before timer setup
+        CALL   R2,RES_WRITE            ; 0086  C120 1090  ; send RF to 00BB, probable card punch, before timer setup
         MOV    (R4),R3                 ; 008A  9434
 OV14_008C:
         MOV    @#TIMER_RESET,R3        ; 008C  9530 EFFE  ; reset all timer channels by access; RB=00F4 item or 00F0 pause
@@ -129,7 +129,7 @@ OV14_00BE:
         SJMP   OV14_008C               ; 00C6  FFC4
 OV14_00C8:
         AND    RF,#0x0E00              ; 00C8  51F0 0E00
-        OR     RF,#0xE000              ; 00CC  41F0 E000
+        OR     RF,#0xE000              ; 00CC  41F0 E000  ; E tag ends a 12-bit group even for a blank column
         SJMP   OV14_007C               ; 00D0  FFAA
 OV14_00D2:
         RET    RC                      ; 00D2  800C

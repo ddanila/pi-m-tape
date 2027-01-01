@@ -54,7 +54,7 @@ itself or build the registers indirectly. [Dispatch test and evidence](reference
 | E940 | analog-digital converter: sign and 10 bits |
 | A904 | switches the converter to the second signal |
 | BA | controlled output, value up to 4000 |
-| BB | recorder with 12 positions in a line, a printer or a punch |
+| BB | probable card punch, 12 bits per column |
 
 ## Routines
 
@@ -140,6 +140,13 @@ record(w): send each nonzero group of three bits, w[2..0], w[5..3], w[8..6], as 
            always send w[11..9] as E000 OR group; then pause
 ```
 
+The [УСК-6 card map](references/USK6.md) gives a possible meaning to
+this grouping. One E-tagged write ends each candidate column, including
+blanks. The marker and 21 fixed words cover columns 1–22. The published
+service area ends at 23. A 58-word variable block could finish the date
+and supply all 57 results. The actual count is unknown. The decoder
+[card.py](card.py) shows the trace without inserting a missing word.
+
 After an item and again for the pause the routine accesses EFFE to reset
 the timer, writes C, B, A high, A low and waits for C to read nonzero.
 If C stays zero, the recorder remains in 0865–0868 with control uncleared.
@@ -162,7 +169,8 @@ good (1000) or bad (2000), and 13 looks for a bad one.
 
 ## The computer
 
-Leo concludes that it is a **С5-12 or С5-11**:
+The [УСК-6 description](references/usk6/mk.md) favors **С5-12**.
+Leo's original code-based assessment allows both С5-12 and С5-11.
 
 - Both have 128 words of internal RAM. All six routines together require
   318 words. 1000 is a documented С5-12 ROM base and start address.

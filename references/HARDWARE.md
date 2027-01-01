@@ -6,6 +6,11 @@ direct I/O addresses match.** Six overlays use only ten distinct external
 control-transfer targets. All ten fit in the **first pair of ROM chips**.
 Neither observation identifies a particular installation.
 
+[The УСК-6 equipment descriptions](USK6.md) independently favor С5-12.
+They also suggest a card punch for BB and identify ФСМ as a lead for
+the reader. Port numbers, signal polarity and timing still need separate
+evidence.
+
 Hex numbers below are CPU byte addresses unless marked XM (word index).
 Run `python3 check_s5.py` from the repository root to regenerate the ROM
 indices and the conflicting film rows, check all nine direct port sites

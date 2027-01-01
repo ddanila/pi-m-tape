@@ -46,6 +46,21 @@ def main(originals):
     index = (ROOT / 'README.md').read_text(encoding='utf-8')
     for path in ROOT.glob('*.md'):
         check_document(path)
+    usk = ROOT / 'usk6'
+    for name, digest in {
+        '173-177.pdf': '0fbf9733d2fe02a887767b016b95fb1dc530b874a14cba0cee80c5bc62b5e02f',
+        '392.webp': 'af1b02745238e1b9859104857d2212c6718abc61d91602473337fdecf154583c',
+        '393.webp': 'e2ee998ec8f5209a36347564ea4605b59cb05cd8db00e6e649fb4cc469635da3',
+        '394.webp': '3cb51afbe48d61c74d594fbe9046c24d2eaa3b936d0971b5f5af7d333386d468',
+        '395.webp': '5a899cd321d9c8d87a030b094daef8db8c6a51bd6c4d7411cd25d0ab135ebb29',
+    }.items():
+        assert sha256((usk / name).read_bytes()).hexdigest() == digest, name
+    check_text(usk / 'mk.md')
+    table = check_text(usk / 'card.md')
+    ranges = re.findall(r'^\| (\d+)(?:–(\d+))? \|', table, re.M)
+    assert [(int(a), int(b or a)) for a, b in ranges] == [
+        (1, 1), (2, 6), (7, 11), (12, 13), (14, 16), (17, 18), (19, 23), (24, 80)]
+    print('УСК-6 source hashes, links and card columns 1–80 verified.')
     book = ROOT / 'galperin'
     assert sha256((book / 'scan.djvu').read_bytes()).hexdigest() == (
         '6b21db6f54c84d507f690a9f3cd706c182b08ccd22a941a055a95cca69f3dcf5')

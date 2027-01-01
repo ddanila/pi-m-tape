@@ -79,7 +79,7 @@ def decode(w, nxt, addr):
 # word addresses, since different overlays reuse the same byte PCs.
 CALLS = {
     0x0836: (0x10B8, 'read XM[R8] for recorder'),
-    0x0853: (0x1090, 'send RF to 00BB before timer setup'),
+    0x0853: (0x1090, 'send RF to 00BB, probable card punch, before timer setup'),
     0x0893: (0x106C, 'read selected input D900'),
     0x089B: (0x10A4, 'save input at XM[R7]'),
     0x08B6: (0x106C, 'read 8901, retain bits 13:12 in RB'),
@@ -101,6 +101,12 @@ CALLS = {
     0x097C: (0x10B8, 'check XM[RA] for 2000, stop at first match'),
 }
 NOTES = {
+    # УСК-6 hypothesis, see references/USK6.md. Column numbers are decimal.
+    0x0825: 'one-hot marker, candidate card number in column 1',
+    0x0827: 'first five XM cells also written by setup F801 0331',
+    0x0829: '21 fixed words, candidate card columns 2-22',
+    0x0831: 'variable block starts at candidate column 23, count 58 would fill card',
+    0x0876: 'E tag ends a 12-bit group even for a blank column',
     # С5-12 ТО 3.035.315, tables 1–3 and §§6.3.5–9. Logical levels.
     0x0856: 'reset all timer channels by access; RB=00F4 item or 00F0 pause',
     0x0858: 'program C (R3=00BB if preserved by 1090)',
