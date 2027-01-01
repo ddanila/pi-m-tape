@@ -250,7 +250,7 @@ OV7_0052:
         FUNC   RC,#1,RD                ; 005A  0DC1 00D0  ; Q15 dividend RD, divisor RC, magnitude overflow gives RD=0 and result code 3
         FUNC   R7,#0,RD                ; 005E  0D70 00D0  ; Q15 multiplier RD receives the product, 240 clocks after 260 for division
 OV7_0062:
-        AND    R6,#0x0F00              ; 0062  5160 0F00
+        AND    R6,#0x0F00              ; 0062  5160 0F00  ; only the scaled value survives in RD on the ratio path, no saved division flag
         SHR    R6,#8                   ; 0066  0468
         MOV    R1,RD                   ; 0068  801D
         MOV    R5,R6                   ; 006A  8056
@@ -325,7 +325,7 @@ OV9_00A4:
         MOV    R1,#0x2000              ; 00A4  8110 2000
 OV9_00A8:
         MOV    R5,R7                   ; 00A8  8057
-        CALL   R2,RES_XM_STORE         ; 00AA  C120 10A4  ; store 1000 or 2000 at XM[R7] (masked)
+        CALL   R2,RES_XM_STORE         ; 00AA  C120 10A4  ; store verdict 1000 or 2000 at XM[R7] (masked), both blank on BB
         SJMP   OV9_0070                ; 00AE  FFC0
         .DEPHASE
 
@@ -341,17 +341,17 @@ OV9_00A8:
         AND    R9,#0xF000              ; 002A  5190 F000
         SHR    R9,#12                  ; 002E  049C  ; retouched row 472: extract count from high nibble
         AND    R7,#0x0FFF              ; 0030  5170 0FFF
-        MOV    R8,R7                   ; 0034  8087
+        MOV    R8,R7                   ; 0034  8087  ; R8 keeps the low 12 bits of the caller parameter on both exits
 OV13_0036:
         MOV    R1,RA                   ; 0036  801A
         CALL   R2,RES_XM_LOAD          ; 0038  C120 10B8  ; check XM[RA] for 2000, stop at first match
-        INC    RA                      ; 003C  06A2
+        INC    RA                      ; 003C  06A2  ; advance before the test, so RA-1 identifies a matching cell
         CMP    R1,#0x2000              ; 003E  3110 2000
         JZ     OV13_004C               ; 0042  E808
         DEC    R9                      ; 0044  0691  ; initial zero count wraps to FFFF after first non-match
         JMASK  7,OV13_0036             ; 0046  F7EE
-        JMP    RES_EXIT_PASS           ; 0048  8100 127E
+        JMP    RES_EXIT_PASS           ; 0048  8100 127E  ; window exhausted with R9=0, no automatic recorder call
 OV13_004C:
-        JMP    RES_EXIT_FAIL           ; 004C  8100 1282
+        JMP    RES_EXIT_FAIL           ; 004C  8100 1282  ; first failure, R9 still includes this cell, R9-1 remain
         .DEPHASE
         .END

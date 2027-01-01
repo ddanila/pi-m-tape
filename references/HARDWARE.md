@@ -7,8 +7,8 @@ control-transfer targets. All ten fit in the **first pair of ROM chips**.
 Neither observation identifies a particular installation.
 
 [The УСК-6 equipment descriptions](USK6.md) independently favor С5-12.
-They also suggest a card punch for BB and identify ФСМ as a lead for
-the reader. Port numbers, signal polarity and timing still need separate
+They also suggest a card punch for BB and identify ФСМ as the
+program input device on [p. 178](usk6/173-179.pdf#page=6). Port numbers, signal polarity and timing still need separate
 evidence.
 
 Hex numbers below are CPU byte addresses unless marked XM (word index).

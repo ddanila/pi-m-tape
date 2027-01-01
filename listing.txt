@@ -156,7 +156,7 @@
   0058  090C  0297  E71A       ПВ   goto 0074 if not zero
   005A  090D  0298  0DC1 00D0  ФСТ  RD = RD / RC (fraction)  ; Q15 dividend RD, divisor RC, magnitude overflow gives RD=0 and result code 3
   005E  090F  0300  0D70 00D0  ФСТ  RD = RD * R7 (fraction)  ; Q15 multiplier RD receives the product, 240 clocks after 260 for division
-> 0062  0911  0302  5160 0F00  УЛ   R6 = R6 & #0F00
+> 0062  0911  0302  5160 0F00  УЛ   R6 = R6 & #0F00  ; only the scaled value survives in RD on the ratio path, no saved division flag
   0066  0913  0304  0468       ЛПН  R6 >>= 8
   0068  0914  0305  801D       ВБ   R1 = RD
   006A  0915  0306  8056       ВБ   R5 = R6
@@ -217,7 +217,7 @@
   00A2  0961  0448  EF04       ПВ   goto 00A8
 > 00A4  0962  0449  8110 2000  ВБ   R1 = #2000
 > 00A8  0964  0451  8057       ВБ   R5 = R7
-  00AA  0965  0452  C120 10A4  ПП   call 10A4, return address in R2  ; store 1000 or 2000 at XM[R7] (masked)
+  00AA  0965  0452  C120 10A4  ПП   call 10A4, return address in R2  ; store verdict 1000 or 2000 at XM[R7] (masked), both blank on BB
   00AE  0967  0454  FFC0       ПН   goto 0070
 
 ; ---- block 0970, table entry 13, 24 words ----
@@ -228,13 +228,13 @@
   002A  0975  0470  5190 F000  УЛ   R9 = R9 & #F000
   002E  0977  0472  049C       ЛПН  R9 >>= 12  ; retouched row 472: extract count from high nibble
   0030  0978  0473  5170 0FFF  УЛ   R7 = R7 & #0FFF
-  0034  097A  0475  8087       ВБ   R8 = R7
+  0034  097A  0475  8087       ВБ   R8 = R7  ; R8 keeps the low 12 bits of the caller parameter on both exits
 > 0036  097B  0476  801A       ВБ   R1 = RA
   0038  097C  0477  C120 10B8  ПП   call 10B8, return address in R2  ; check XM[RA] for 2000, stop at first match
-  003C  097E  0479  06A2       РОР  RA += 1
+  003C  097E  0479  06A2       РОР  RA += 1  ; advance before the test, so RA-1 identifies a matching cell
   003E  097F  0480  3110 2000  СР   compare R1 with #2000
   0042  0981  0482  E808       ПВ   goto 004C if zero
   0044  0982  0483  0691       РОР  R9 -= 1  ; initial zero count wraps to FFFF after first non-match
   0046  0983  0484  F7EE       ПН   goto 0036 if not zero
-  0048  0984  0485  8100 127E  ВБ   goto 127E
-> 004C  0986  0487  8100 1282  ВБ   goto 1282
+  0048  0984  0485  8100 127E  ВБ   goto 127E  ; window exhausted with R9=0, no automatic recorder call
+> 004C  0986  0487  8100 1282  ВБ   goto 1282  ; first failure, R9 still includes this cell, R9-1 remain

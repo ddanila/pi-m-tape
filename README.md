@@ -11,7 +11,7 @@ punched in 70 mm film and measures inputs, compares results with limits and reco
   independent review by Leo**.
 
 **PI-M probably means Р1-М**, the measurement and control unit in
-УСК-6 aircraft ground test equipment. A [textbook diagram](references/usk6/173-177.pdf#page=4)
+УСК-6 aircraft ground test equipment. A [textbook diagram](references/usk6/173-179.pdf#page=4)
 names it in a system using С5-12 and punched tape. A [second source](references/usk6/394.webp)
 describes the output card. Its first six columns fit the recorder's
 single mark followed by five setup readings. [Evidence, limitations and card map](references/USK6.md).
@@ -32,6 +32,7 @@ resident ROM could help identify this specific tape and its host.
 | `ALGORITHM.md` | What each routine does, based on Leo's work |
 | `check_overlays.py` | Runs the routines and compares them with that description |
 | [card.py](card.py) | Decode BB writes from a slot 14 trace into candidate card columns |
+| [check_usk6.py](check_usk6.py) | Tests step 351 bounds, percentage arithmetic, search exits and dispatch constraints |
 | [check_card.py](check_card.py) | Test the УСК-6 layout, fault marks and all 4096 column masks |
 | [check_commands.py](check_commands.py) | Tests task banks, a period loader, branch masks, Q15 flags and setting widths |
 | [check_s5.py](check_s5.py) | Checks С5-12 port use, ROM offsets, XM mapping and variable input signals |
@@ -128,8 +129,16 @@ hex unless marked otherwise. The patterns are facts; the last column is our inte
   All 49 pairs in the numbered steps select empty slots under that rule.
   See the [counts and interpretation](references/mpss/RECONSTRUCTION.md#what-51-and-52-can-tell-us).
 
-With "поверка" (verification) on the leader, this looks like the verification of
-a measuring system.
+[The УСК-6 operating sequence](references/USK6.md#operating-sequence)
+describes program input through ФСМ and an operator starting the punch
+after a successful check. None of the 583 post-load data words can
+select slots 2, 7 or 14 unchanged by low nibble. A resident-built call
+to 14 fits this sequence. The actual trigger remains unknown.
+
+The [production and modernization records](references/usk6/history.md)
+support reading «Поверка» as verification of the measuring equipment.
+[ГК-473Б](references/usk6/397.webp) is a lead for external wiring and
+test procedures.
 
 ## Checks
 
@@ -186,6 +195,7 @@ python3 check_reconstruction.py
 python3 check_s5.py
 python3 check_commands.py
 python3 check_card.py
+python3 check_usk6.py
 python3 diagnose_overlays.py trace --case record-results | python3 card.py
 python3 diagnose_overlays.py check
 python3 references/check_sources.py

@@ -97,7 +97,7 @@ CALLS = {
     0x094C: (0x10B8, 'read XM[m] for comparison'),
     0x0950: (0x10B8, 'read XM[n] for comparison'),
     0x095B: (0x10B8, 'read limit selected by original R7 high nibble'),
-    0x0965: (0x10A4, 'store 1000 or 2000 at XM[R7] (masked)'),
+    0x0965: (0x10A4, 'store verdict 1000 or 2000 at XM[R7] (masked), both blank on BB'),
     0x097C: (0x10B8, 'check XM[RA] for 2000, stop at first match'),
 }
 NOTES = {
@@ -120,12 +120,17 @@ NOTES = {
     0x08F8: 'byte addresses 0018, 001A alias task 0 RC, RD',
     0x090D: 'Q15 dividend RD, divisor RC, magnitude overflow gives RD=0 and result code 3',
     0x090F: 'Q15 multiplier RD receives the product, 240 clocks after 260 for division',
+    0x0911: 'only the scaled value survives in RD on the ratio path, no saved division flag',
     0x0928: 'ЦВХ3 wait for logical 0020 clear; no read-clear command',
     0x0940: 'last sample skips re-arm',
     0x0941: 'ЦВХ3 wait for logical 0020 set; other bits ignored',
     0x0953: 'overflow falls through to negate the wrapped difference',
     0x095E: 'only positive selects 2000, overflow falls through to 1000',
     0x0977: 'retouched row 472: extract count from high nibble',
+    0x097A: 'R8 keeps the low 12 bits of the caller parameter on both exits',
+    0x097E: 'advance before the test, so RA-1 identifies a matching cell',
+    0x0984: 'window exhausted with R9=0, no automatic recorder call',
+    0x0986: 'first failure, R9 still includes this cell, R9-1 remain',
     0x0982: 'initial zero count wraps to FFFF after first non-match',
 }
 

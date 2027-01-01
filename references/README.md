@@ -8,19 +8,29 @@
 
 - Ипполитов, Кучевский, Юдин, *Методы и средства объективного контроля*
   (Воронеж, 2011), §5.2.2. [Russian selection](usk6/mk.md) ·
-  [Original pages 173–177](usk6/173-177.pdf) · [University PDF](https://fs.guap.ru/uvc/meth/5_3.pdf).
-  The five page images match at 300 dpi. Full source SHA-256
+  [Original pages 173–179](usk6/173-179.pdf) · [University PDF](https://fs.guap.ru/uvc/meth/5_3.pdf).
+  The seven page images match at 300 dpi. Full source SHA-256
   `71d7139fb79d5368ae80b87ac2e4e1531ee31a619313961fcb5266738fcad0ae`.
 - *Бортовой комплекс самолётовождения, прицеливания и управления вооружением
   самолёта МиГ-29Б*, §8.3. [Russian selection and card table](usk6/card.md) ·
   [Online edition](https://djvu.online/file/CunFc0asWr5Zm).
   Original WebP pages [392](usk6/392.webp), [393](usk6/393.webp),
-  [394](usk6/394.webp), [395](usk6/395.webp) correspond to viewer
-  images 393–396. The [card layout page](https://djvu.online/jpg1/C/u/n/CunFc0asWr5Zm/395.webp)
+  [394](usk6/394.webp), [395](usk6/395.webp), [396](usk6/396.webp) and
+  [397](usk6/397.webp) correspond to viewer images 393–398. The [card layout page](https://djvu.online/jpg1/C/u/n/CunFc0asWr5Zm/395.webp)
   is the basis for the column numbers.
+- [Production history, modernization and metrology](usk6/history.md).
+  The [2017 audit](usk6/audit.pdf) preserves the title and p. 66.
+  Full source SHA-256
+  `90ec2eab7ac26abb818e29db31fcb9fa5082aed21f303bab76c8775813974d66`.
+  The factory history is a web article. The Ukrinmash catalogue entry
+  is checked against the public text only.
 
-Both texts are edited technical selections checked against the page
-images. The scans keep neighboring material and the original diagrams.
+The Russian selections distinguish original wording from summaries.
+The scans keep neighboring material and diagrams. To compare the textbook
+and audit selections with the complete originals, run
+`python3 references/check_sources.py --guap 5_3.pdf --audit audit-full.pdf`
+with paths to the full downloads. See the [operating sequence and arithmetic
+checks](USK6.md#operating-sequence).
 
 ## Электроника С5-12
 

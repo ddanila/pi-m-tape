@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Check archived sources, article boundaries, scan links and factory tables."""
+import argparse
 from hashlib import sha256
 from pathlib import Path
 import re
 import subprocess
-import sys
 
 from mpss.check_references import check_document
 
@@ -41,21 +41,33 @@ def check_text(path):
     return text
 
 
-def main(originals):
+def main(originals, guap=None, audit=None):
     assert len(originals) in (0, 2, 4), 'supply the first two or all four issues in README order'
     index = (ROOT / 'README.md').read_text(encoding='utf-8')
     for path in ROOT.glob('*.md'):
         check_document(path)
     usk = ROOT / 'usk6'
     for name, digest in {
-        '173-177.pdf': '0fbf9733d2fe02a887767b016b95fb1dc530b874a14cba0cee80c5bc62b5e02f',
+        '173-179.pdf': '7b7a61d9cbc00fbf4c538889c21c2c3d85e0f23308536f454d9b73ecfb214927',
+        'audit.pdf': '3e97fd62cba72b9a47fb26aac897a3a82f3807ca0391f7e40d799eb81608a65a',
         '392.webp': 'af1b02745238e1b9859104857d2212c6718abc61d91602473337fdecf154583c',
         '393.webp': 'e2ee998ec8f5209a36347564ea4605b59cb05cd8db00e6e649fb4cc469635da3',
         '394.webp': '3cb51afbe48d61c74d594fbe9046c24d2eaa3b936d0971b5f5af7d333386d468',
         '395.webp': '5a899cd321d9c8d87a030b094daef8db8c6a51bd6c4d7411cd25d0ab135ebb29',
+        '396.webp': '3cae2414ac866ba40a29b0e0048052424d82b4b0e745a40fc3a565cb2eb09004',
+        '397.webp': 'cca20d333db1da395b9b27288f054798925318abd4d2b86b224929605dcd01ac',
     }.items():
         assert sha256((usk / name).read_bytes()).hexdigest() == digest, name
-    check_text(usk / 'mk.md')
+    for original, name, pages in [(guap, '173-179.pdf', range(173, 180)),
+                                  (audit, 'audit.pdf', [1, 66])]:
+        if original is not None:
+            assert sha256(original.read_bytes()).hexdigest() in index, name
+            for n, page in enumerate(pages, 1):
+                assert raster(usk / name, n) == raster(original, page), (name, page)
+            print(name, len(pages), 'pages matched at 300 dpi')
+    mk = check_text(usk / 'mk.md')
+    assert all(f'173-179.pdf#page={i}' in mk for i in (1, 3, 4, 5, 6, 7))
+    check_text(usk / 'history.md')
     table = check_text(usk / 'card.md')
     ranges = re.findall(r'^\| (\d+)(?:–(\d+))? \|', table, re.M)
     assert [(int(a), int(b or a)) for a, b in ranges] == [
@@ -106,4 +118,9 @@ def main(originals):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1:])
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('issues', nargs='*', help='original journal PDFs in README order')
+    parser.add_argument('--guap', type=Path, help='complete 2011 textbook')
+    parser.add_argument('--audit', type=Path, help='complete 2017 audit')
+    args = parser.parse_args()
+    main(args.issues, args.guap, args.audit)

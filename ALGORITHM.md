@@ -98,6 +98,11 @@ then sets result code 3, even though RD holds zero. The following multiply
 sets a fresh code. For 0/0 the model gives the magnitude rule priority.
 See the [command book checks](references/COMMANDS.md#numerical-and-io-checks).
 
+The [percentage test](references/USK6.md#testing-the-percentage-interpretation)
+rules out a direct conversion with the deviation as numerator and half
+the tolerance interval as denominator. Even an exact endpoint would
+give zero, indistinguishable in XM from the nominal value.
+
 **9, block 0920: take samples, or compare with a limit**
 
 ```
@@ -132,6 +137,12 @@ look at R7[15..12] cells from XM[R6[11..4]]; R8 = R7[11..0]
 leave through 1282 if one holds 2000, else through 127E
 ```
 
+At 1282, RA points one word beyond the first failure. R9 includes the
+matching word. At 127E, R9 is exhausted. R8 preserves the caller field
+under the modeled XM service. The [search experiments](references/USK6.md#what-survives-a-failure)
+check all 128 failure patterns in a seven-word window and a possible
+continuation using RA and R9−1. Neither exit directly invokes 14.
+
 **14, block 0820: record results**
 
 ```
@@ -139,6 +150,11 @@ record(1 << R7[3..0]); record XM[0331] to XM[0345]; record R6[15..8] words from 
 record(w): send each nonzero group of three bits, w[2..0], w[5..3], w[8..6], as A000 OR group;
            always send w[11..9] as E000 OR group; then pause
 ```
+
+On [pp. 178–179](references/usk6/173-179.pdf#page=6) the operator
+starts the punch after successful completion. The manual describes
+parameter ordinals and deviations. Neither a button handler nor the
+packing of these fields is identifiable in 14.
 
 The [УСК-6 card map](references/USK6.md) gives a possible meaning to
 this grouping. One E-tagged write ends each candidate column, including
