@@ -112,10 +112,10 @@ a measuring system.
 
 ## Checks
 
-The two adopted **МПСС articles are readable Markdown**, with redrawn Mermaid
-figures and explicit errata; scans and raw OCR are supporting evidence in
-[references/mpss](references/mpss/README.md). Their diagnostic method inspired
-repeatable overlay traces and first-divergence experiments, not a guessed host ROM.
+[Two МПСС articles](references/mpss/README.md) are available as scanned pages
+and Russian transcriptions with inline figures and editorial notes. The 1987
+article inspired the repeatable overlay traces and first-divergence experiments.
+Neither article identifies the host ROM.
 
 - Holes were found by shape and again by brightness at every cell of each
   punched row. The readings agree, with a wide gap: holes at least 183,

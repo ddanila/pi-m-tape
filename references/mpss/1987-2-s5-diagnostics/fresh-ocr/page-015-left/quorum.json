@@ -1,5 +1,0 @@
-{
-  "anchor": "qwen8",
-  "strict": "\\d|^\\W*[\u0410-\u042f\u0401A-Z]{2,}|^\\W*[\u0410-\u042f\u0401A-Z][\u0430-\u044f\u0451a-z]{1,2}[\u0410-\u042f\u0401A-Z]",
-  "purpose": "review aid only; not the readable edition"
-}
