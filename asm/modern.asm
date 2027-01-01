@@ -309,7 +309,7 @@ OV9_0074:
         MOV    R1,RD                   ; 007E  801D
         CALL   R2,RES_XM_LOAD          ; 0080  C120 10B8  ; read XM[n] for comparison
         SUB    R8,R1                   ; 0084  2081
-        JGE    OV9_008A                ; 0086  EA02
+        JGE    OV9_008A                ; 0086  EA02  ; overflow falls through to negate the wrapped difference
         NEG    R8                      ; 0088  0686
 OV9_008A:
         MOV    R1,R7                   ; 008A  8017
@@ -318,7 +318,7 @@ OV9_008A:
         AND    R7,#0x0FFF              ; 0092  5170 0FFF
         CALL   R2,RES_XM_LOAD          ; 0096  C120 10B8  ; read limit selected by original R7 high nibble
         SUB    R8,R1                   ; 009A  2081
-        JG     OV9_00A4                ; 009C  E206
+        JG     OV9_00A4                ; 009C  E206  ; only positive selects 2000, overflow falls through to 1000
         MOV    R1,#0x1000              ; 009E  8110 1000
         SJMP   OV9_00A8                ; 00A2  EF04
 OV9_00A4:
@@ -348,7 +348,7 @@ OV13_0036:
         INC    RA                      ; 003C  06A2
         CMP    R1,#0x2000              ; 003E  3110 2000
         JZ     OV13_004C               ; 0042  E808
-        DEC    R9                      ; 0044  0691
+        DEC    R9                      ; 0044  0691  ; initial zero count wraps to FFFF after first non-match
         JMASK  7,OV13_0036             ; 0046  F7EE
         JMP    RES_EXIT_PASS           ; 0048  8100 127E
 OV13_004C:

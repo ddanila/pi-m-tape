@@ -204,7 +204,7 @@
   007E  094F  0430  801D       ВБ   R1 = RD
   0080  0950  0431  C120 10B8  ПП   call 10B8, return address in R2  ; read XM[n] for comparison
   0084  0952  0433  2081       В    R8 = R8 - R1
-  0086  0953  0434  EA02       ПВ   goto 008A if zero or positive
+  0086  0953  0434  EA02       ПВ   goto 008A if zero or positive  ; overflow falls through to negate the wrapped difference
   0088  0954  0435  0686       РОР  R8 = ~R8; R8 += 1
 > 008A  0955  0436  8017       ВБ   R1 = R7
   008C  0956  0437  5110 F000  УЛ   R1 = R1 & #F000
@@ -212,7 +212,7 @@
   0092  0959  0440  5170 0FFF  УЛ   R7 = R7 & #0FFF
   0096  095B  0442  C120 10B8  ПП   call 10B8, return address in R2  ; read limit selected by original R7 high nibble
   009A  095D  0444  2081       В    R8 = R8 - R1
-  009C  095E  0445  E206       ПВ   goto 00A4 if positive
+  009C  095E  0445  E206       ПВ   goto 00A4 if positive  ; only positive selects 2000, overflow falls through to 1000
   009E  095F  0446  8110 1000  ВБ   R1 = #1000
   00A2  0961  0448  EF04       ПВ   goto 00A8
 > 00A4  0962  0449  8110 2000  ВБ   R1 = #2000
@@ -234,7 +234,7 @@
   003C  097E  0479  06A2       РОР  RA += 1
   003E  097F  0480  3110 2000  СР   compare R1 with #2000
   0042  0981  0482  E808       ПВ   goto 004C if zero
-  0044  0982  0483  0691       РОР  R9 -= 1
+  0044  0982  0483  0691       РОР  R9 -= 1  ; initial zero count wraps to FFFF after first non-match
   0046  0983  0484  F7EE       ПН   goto 0036 if not zero
   0048  0984  0485  8100 127E  ВБ   goto 127E
 > 004C  0986  0487  8100 1282  ВБ   goto 1282

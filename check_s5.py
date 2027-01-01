@@ -113,7 +113,21 @@ def check_timer():
                 (0xEFFE, 0xBB), (0xEFE6, 0xBB), (0xEFE4, 1), (0xEFE2, 15), (0xEFE0, low)))
             expected.extend(('memory-read', 0xEFE6, sample) for sample in samples)
         assert actual == expected
-    print('Timer: 24 item and 23 pause sequences for each C response pattern')
+    # A stalled first item must never clear the control word or fetch XM.
+    first_poll = next(i for i, e in enumerate(events) if e['kind'] == 'memory-read')
+    stalled = []
+    try:
+        run(14, 0x10E, 0x3462, {}, [], set(), exchanges=stalled,
+            port_read=lambda a: 0, limit=200)
+    except RuntimeError as err:
+        assert str(err) == 'no exit'
+    else:
+        raise AssertionError('stalled C did not block the recorder')
+    assert stalled[:first_poll] == events[:first_poll]
+    polls = stalled[first_poll:]
+    assert len(polls) > 1 and all(e == dict(kind='memory-read', address=0xEFE6, value=0)
+                                  for e in polls)
+    print('Timer: immediate, delayed and stalled C responses')
 
 
 if __name__ == '__main__':

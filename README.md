@@ -153,7 +153,9 @@ Neither article identifies the host ROM.
 - `check_diagnostics.py`: 12 repeatable fixtures cover all 21 resident call
   sites. Ordered exchanges catch selector and timer changes invisible in final results.
 - `check_reconstruction.py` tests all 16 shift counts at `0977` and runs the
-  overlays in sequence with shared XM. All changes are in memory.
+  overlays in sequence with shared XM. It also checks [signed overflow
+  and zero counts](ALGORITHM.md#9-block-0920-take-samples-or-compare-with-a-limit).
+  All changes are in memory.
 
 ## Repeat
 

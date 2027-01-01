@@ -103,6 +103,50 @@ def check_measurements():
     print('Overlays 7 -> 9 -> 13: equality passes, one unit over fails')
 
 
+def check_boundaries():
+    # Two synthetic Q15 ratios, +1/2 and -1/2, scaled by -1.
+    xm = {3: 0}
+    for cell, sample in ((1, 4), (2, 0x8FF8)):
+        run(7, cell << 8 | 7, 0x8000, xm, [8, sample], set())
+    assert (xm[1], xm[2]) == (0xC000, 0x4000)
+    for m, n, limit, mark in (
+            (xm[2], xm[1], 0, 0x1000),  # positive overflow at 0952
+            (xm[1], xm[2], 0, 0x1000),  # negation of -32768
+            (0x4000, 0xC001, 0, 0x2000),
+            (0x7FFF, 0, 0xFFFF, 0x1000),  # overflow at 095D
+            (0x8000, 1, 0, 0x1000)):
+        cells = {2: m, 1: n, 3: limit}
+        model = cells.copy()
+        expected(9, 0x129, 0x3040, model, [])
+        run(9, 0x129, 0x3040, cells, [], set())
+        assert cells == model and cells[0x40] == mark
+        assert run(13, 0x40D, 0x1000, cells, [], set())[0] == (
+            0x127E if mark == 0x1000 else 0x1282)
+    print('Signed limit boundaries including overflow at both subtractions')
+
+    # Start at 0040. A failure at 003F is the very last possible read.
+    for cells, exit_pc in (({}, 0x127E), ({0x3F: 0x2000}, 0x1282)):
+        assert expected(13, 0x40D, 0, cells, [])[0] == exit_pc
+        pc, regs, _ = run(13, 0x40D, 0, cells, [], set(), limit=600000)
+        assert (pc, regs[10], regs[9]) == (exit_pc, 0x40, int(bool(cells)))
+
+    # Stop the longer I/O loops after observing the first wrap.
+    for slot, r7, branch, counter in ((9, 0x331, 0x940, 13), (14, 0x3462, 0x83D, 9)):
+        trace = []
+        try:
+            run(slot, slot, r7, {}, range(500), set(), trace=trace, limit=5000)
+        except RuntimeError as err:
+            assert str(err) == 'no exit'
+        else:
+            raise AssertionError('zero count exited early')
+        counts = [e['registers'][counter] for e in trace if e.get('tape_address') == branch]
+        if slot == 14:
+            assert counts[:21] == list(range(20, -1, -1))
+            counts = counts[21:]
+        assert counts[:2] == [0xFFFF, 0xFFFE]
+    print('Zero counts: full search and first two sample and recorder decrements')
+
+
 def check_shift():
     # Place a sentinel just outside each nonempty window. Even a zero
     # shifted count reaches it before the decrement loop can wrap around.
@@ -183,4 +227,5 @@ if __name__ == '__main__':
     check_dispatch()
     check_setting()
     check_measurements()
+    check_boundaries()
     check_shift()

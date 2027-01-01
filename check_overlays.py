@@ -292,6 +292,7 @@ def expected(slot, r6, r7, xm, rd, *, exchanges=None):
     elif slot == 9:
         n, m = r6 >> 8 & 15, r6 >> 4 & 15
         if m == 0:
+            n = n or 65536  # post-tested word counter
             for i in range(n):
                 # Before each sample wait for low. Only re-arm between samples.
                 for level in (0x20, 0):
@@ -305,18 +306,22 @@ def expected(slot, r6, r7, xm, rd, *, exchanges=None):
                         send('memory-read', 0xEF7C, level)
                     control(0)
         else:
-            d = abs(signed(fetch(m)) - signed(fetch(n)))
-            put(r7 & 0xFFF, 0x1000 if d <= signed(fetch(r7 >> 12)) else 0x2000)
+            # EA02 skips negation only for zero or positive. Overflow
+            # takes the negate path. E206 then accepts only positive as bad.
+            d = signed(fetch(m)) - signed(fetch(n))
+            magnitude = d if 0 <= d < 32768 else signed(-d & 0xFFFF)
+            excess = magnitude - signed(fetch(r7 >> 12))
+            put(r7 & 0xFFF, 0x2000 if 0 < excess < 32768 else 0x1000)
     elif slot == 13:
         a = r6 >> 4 & 0xFF
-        bad = any(fetch(a + i) == 0x2000 for i in range(r7 >> 12))
+        bad = any(fetch((a + i) & 0xFFFF) == 0x2000 for i in range((r7 >> 12) or 65536))
         leave = 0x1282 if bad else 0x127E
     elif slot == 14:
         record(1 << (r7 & 15))
         for address in range(0x331, 0x346):
             record(fetch(address))
-        for i in range(r6 >> 8):
-            record(fetch((r7 >> 4) + i))
+        for i in range((r6 >> 8) or 65536):
+            record(fetch(((r7 >> 4) + i) & 0xFFFF))
     else:
         raise ValueError('unknown overlay')
     send('exit', leave)
@@ -336,14 +341,15 @@ def main():
                 r7 |= 0x1000
             if slot == 14:
                 r6 = r6 & 0xFF | rnd.randrange(1, 12) << 8
-            # cells stay below 4000 in size so that differences do not overflow
             xm = {a: rnd.randrange(-0x2000, 0x2000) & 0xFFFF for a in range(0x400)}
             xm.update({r7: rnd.randrange(65536), r7 >> 12: rnd.randrange(0x2000)} if slot in (2, 9) else {})
-            for i in range(16):                     # keep the 16 result cells in range for entry 9
-                xm[i] = rnd.randrange(-0x2000, 0x2000) & 0xFFFF
+            for i in range(16):
+                xm[i] = rnd.randrange(65536)
             n, m = r6 >> 8 & 15, r6 >> 4 & 15
             if slot == 9 and m and r7 >> 12 not in (n, m) and rnd.random() < .3:
-                xm[r7 >> 12] = abs(signed(xm[m]) - signed(xm[n]))   # exactly at the limit
+                distance = abs(signed(xm[m]) - signed(xm[n]))
+                if distance < 32768:
+                    xm[r7 >> 12] = distance  # exactly at the limit
             if slot == 13:
                 for i in range(256 + 16):
                     xm[i] = 0x2000 if rnd.random() < .08 else 0x1000

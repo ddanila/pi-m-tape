@@ -115,7 +115,10 @@ NOTES = {
     0x0928: 'ЦВХ3 wait for logical 0020 clear; no read-clear command',
     0x0940: 'last sample skips re-arm',
     0x0941: 'ЦВХ3 wait for logical 0020 set; other bits ignored',
+    0x0953: 'overflow falls through to negate the wrapped difference',
+    0x095E: 'only positive selects 2000, overflow falls through to 1000',
     0x0977: 'retouched row 472: extract count from high nibble',
+    0x0982: 'initial zero count wraps to FFFF after first non-match',
 }
 
 

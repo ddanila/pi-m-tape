@@ -109,6 +109,19 @@ else:
     XM[R7[11..0]] = 1000 if |XM[m] - XM[n]| <= XM[R7[15..12]], else 2000
 ```
 
+The absolute difference formula assumes signed values and no overflow.
+In the emulator, 0953 skips negation only for zero or positive. If the
+subtraction overflows, 0954 negates the wrapped word. At 095E only a
+positive result of subtracting the limit selects 2000. Overflow there
+selects 1000. This distinction can propagate to the failure search.
+
+For example, two synthetic calls to 7 with R7 = 8000 and raw reading
+pairs (0008, 0004) and (0008, 8FF8) give C000 and 4000. Their distance
+is 32768 decimal. With a zero limit, 9 stores 1000 in either order
+because negating 8000 still gives 8000. A one-cell search then exits
+at 127E. The tape does not establish that the resident uses this scale
+or that real hardware handles overflow exactly as modeled.
+
 **13, block 0970: find a failure**
 
 ```
@@ -126,6 +139,7 @@ record(w): send each nonzero group of three bits, w[2..0], w[5..3], w[8..6], as 
 
 After an item and again for the pause the routine accesses EFFE to reset
 the timer, writes C, B, A high, A low and waits for C to read nonzero.
+If C stays zero, the recorder remains in 0865–0868 with control uncleared.
 A gets F then 4 for an item, F then 0 for the pause. Leo's 60 and 240
 input periods follow if A is a divider with 0 encoding 16. The jumpers,
 clock and connection to C are unknown. See the [timer analysis](references/HARDWARE.md#direct-bus-accesses).
@@ -133,8 +147,12 @@ clock and connection to C are unknown. See the [timer analysis](references/HARDW
 The recorder only gets bits 0–11. In particular, both verdicts 1000 and
 2000 would send just E000 if recorded directly. Any distinct indication
 would need another representation or another path. The sample, search and
-variable recorder loops test their counts after processing a word. The
-tests use nonzero counts, since zero can wrap to FFFF on the first decrement.
+variable recorder loops test their counts after processing a word. A
+zero count wraps to FFFF on the first decrement, giving 65,536 iterations
+if all I/O completes and no failure stops the search. The reconstruction
+test checks the first two decrements for sampling and recording and the
+full search, including a failure at the last logical address before returning
+to the start. Physical XM addressing depends on the missing resident.
 
 Together: 1 and 14 read inputs and record them; 7 or 9 measure, 9 marks a result
 good (1000) or bad (2000), and 13 looks for a bad one.
