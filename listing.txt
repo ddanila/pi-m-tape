@@ -162,7 +162,7 @@
   006A  0915  0306  8056       ВБ   R5 = R6
   006C  0916  0307  C120 10A4  ПП   call 10A4, return address in R2  ; store ratio or difference at XM[R5]
   0070  0918  0309  8100 1000  ВБ   goto 1000
-> 0074  091A  0311  20CD       В    RC = RC - RD
+> 0074  091A  0311  20CD       В    RC = RC - RD  ; first minus second cancels a shared additive offset, A904 function unknown
   0076  091B  0312  80DC       ВБ   RD = RC
   0078  091C  0313  FFE8       ПН   goto 0062
   007A  091D  0314  0000       -    zero word
@@ -212,7 +212,7 @@
   0092  0959  0440  5170 0FFF  УЛ   R7 = R7 & #0FFF
   0096  095B  0442  C120 10B8  ПП   call 10B8, return address in R2  ; read limit selected by original R7 high nibble
   009A  095D  0444  2081       В    R8 = R8 - R1
-  009C  095E  0445  E206       ПВ   goto 00A4 if positive  ; only positive selects 2000, overflow falls through to 1000
+  009C  095E  0445  E206       ПВ   goto 00A4 if positive  ; only positive selects 2000, equality at either limit and overflow give 1000
   009E  095F  0446  8110 1000  ВБ   R1 = #1000
   00A2  0961  0448  EF04       ПВ   goto 00A8
 > 00A4  0962  0449  8110 2000  ВБ   R1 = #2000

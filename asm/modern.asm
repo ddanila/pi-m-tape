@@ -257,7 +257,7 @@ OV7_0062:
         CALL   R2,RES_XM_STORE         ; 006C  C120 10A4  ; store ratio or difference at XM[R5]
         JMP    RES_NEXT                ; 0070  8100 1000
 OV7_0074:
-        SUB    RC,RD                   ; 0074  20CD
+        SUB    RC,RD                   ; 0074  20CD  ; first minus second cancels a shared additive offset, A904 function unknown
         MOV    RD,RC                   ; 0076  80DC
         SJMP   OV7_0062                ; 0078  FFE8
         .WORD  0x0000                  ; 007A  0000
@@ -318,7 +318,7 @@ OV9_008A:
         AND    R7,#0x0FFF              ; 0092  5170 0FFF
         CALL   R2,RES_XM_LOAD          ; 0096  C120 10B8  ; read limit selected by original R7 high nibble
         SUB    R8,R1                   ; 009A  2081
-        JG     OV9_00A4                ; 009C  E206  ; only positive selects 2000, overflow falls through to 1000
+        JG     OV9_00A4                ; 009C  E206  ; only positive selects 2000, equality at either limit and overflow give 1000
         MOV    R1,#0x1000              ; 009E  8110 1000
         SJMP   OV9_00A8                ; 00A2  EF04
 OV9_00A4:

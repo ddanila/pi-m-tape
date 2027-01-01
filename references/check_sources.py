@@ -41,11 +41,34 @@ def check_text(path):
     return text
 
 
+def check_reader_sources(index):
+    files = set()
+    for entry in (ROOT / 'reader.sha256').read_text().splitlines():
+        digest, name = entry.split()
+        assert name not in files
+        assert sha256((ROOT / name).read_bytes()).hexdigest() == digest, name
+        files.add(name)
+    for number, count in [(1119030, 5), (1132280, 7), (1275472, 8), (1656557, 12)]:
+        path = f'rostov/{number}.md'
+        assert path in index
+        article = check_text(ROOT / path)
+        pdf = f'SU{number}A1.pdf'
+        files.remove('rostov/' + pdf)
+        pages = re.findall(re.escape(pdf) + r'#page=(\d+)', article)
+        assert set(map(int, pages)) == set(range(1, count + 1)), number
+    assert 'rum1970/control.md' in index
+    book = check_text(ROOT / 'rum1970/control.md')
+    assert files == {f'rum1970/{n}.webp' for n in range(242, 264)}
+    assert all(f'({Path(name).name})' in book for name in files)
+    print('Four patent PDFs and 22 textbook scans verified with reading edition links.')
+
+
 def main(originals, guap=None, audit=None):
     assert len(originals) in (0, 2, 4), 'supply the first two or all four issues in README order'
     index = (ROOT / 'README.md').read_text(encoding='utf-8')
     for path in ROOT.glob('*.md'):
         check_document(path)
+    check_reader_sources(index)
     usk = ROOT / 'usk6'
     for name, digest in {
         '173-179.pdf': '7b7a61d9cbc00fbf4c538889c21c2c3d85e0f23308536f454d9b73ecfb214927',

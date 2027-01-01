@@ -144,3 +144,28 @@ a three-page offset for the selected pages.
 
 Original publications, figures and their transcriptions retain their
 respective rights. The repository license covers project code and analysis.
+
+## Program readers and measurement algorithms
+
+[Experiments and implications for PI-M](READER.md) · [SHA-256 inventory](reader.sha256)
+
+The four Soviet inventor's certificates are complete publisher scans as
+served by Google Patents. The Russian texts are condensed technical reading
+editions checked against the descriptions and drawings. They retain component
+numbers and page links, omitting legal boilerplate and repeated claim language.
+Only the last title page explicitly names the Rostov bureau in this set.
+
+| Certificate | Reading edition | Original PDF | Download |
+|---|---|---|---|
+| SU 1119030 | [Addressed rows and confidence](rostov/1119030.md) | [5 pages](rostov/SU1119030A1.pdf) | [Source](https://patentimages.storage.googleapis.com/63/2d/72/72b9e92bcb50ee/SU1119030A1.pdf) |
+| SU 1132280 | [Timed observation](rostov/1132280.md) | [7 pages](rostov/SU1132280A1.pdf) | [Source](https://patentimages.storage.googleapis.com/8d/da/12/5e5a2b594294bc/SU1132280A1.pdf) |
+| SU 1275472 | [Reference correction](rostov/1275472.md) | [8 pages](rostov/SU1275472A1.pdf) | [Source](https://patentimages.storage.googleapis.com/6c/81/18/3f2c40e319c04d/SU1275472A1.pdf) |
+| SU 1656557 | [Address modification](rostov/1656557.md) | [12 pages](rostov/SU1656557A1.pdf) | [Source](https://patentimages.storage.googleapis.com/e6/9e/27/8151bbfa6b0c01/SU1656557A1.pdf) |
+
+Румянцев, Акиндеев, Константинов и др., [Инженерно-авиационная служба и
+эксплуатация авиационного оборудования](https://ru.djvu.online/file/sJH4lYSbEbk3Y)
+(1970). [Russian technical selection and all 22 page links](rum1970/control.md),
+printed pp. 242–263. The WebP images are unchanged viewer scans, named by
+printed page. Add one for the image number in the [viewer image URL](https://djvu.online/jpg1/s/J/H/sJH4lYSbEbk3Y/262.webp).
+Figure 10.32 is transcribed hole by hole, including the exceptional use of
+the parity position in row 13.

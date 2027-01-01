@@ -32,6 +32,7 @@ resident ROM could help identify this specific tape and its host.
 | `ALGORITHM.md` | What each routine does, based on Leo's work |
 | `check_overlays.py` | Runs the routines and compares them with that description |
 | [card.py](card.py) | Decode BB writes from a slot 14 trace into candidate card columns |
+| [check_reader.py](check_reader.py) | [Reader and arithmetic tests](references/READER.md) against four patents and a worked tape frame |
 | [check_usk6.py](check_usk6.py) | Tests step 351 bounds, percentage arithmetic, search exits and dispatch constraints |
 | [check_card.py](check_card.py) | Test the УСК-6 layout, fault marks and all 4096 column masks |
 | [check_commands.py](check_commands.py) | Tests task banks, a period loader, branch masks, Q15 flags and setting widths |
@@ -69,6 +70,9 @@ front: the title reads correctly and the index holes are on the left.
 - The first block, at 0800, lists the address and length of the other six.
 - Rows 494-1449 are a setup group and 38 numbered test steps (0010 to 0490).
   Column code 74 (octal) carries the step number in decimal digits.
+  Each step ends in `44:0001` (first three) or `00:0020` (remaining 35).
+  [Reader experiments](references/READER.md) explain why step boundaries
+  and the 15-row physical index must be tracked separately.
 
 ## The machine: Электроника С5
 
@@ -196,6 +200,7 @@ python3 check_s5.py
 python3 check_commands.py
 python3 check_card.py
 python3 check_usk6.py
+python3 check_reader.py
 python3 diagnose_overlays.py trace --case record-results | python3 card.py
 python3 diagnose_overlays.py check
 python3 references/check_sources.py

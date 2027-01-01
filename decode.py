@@ -79,6 +79,17 @@ def main(path, out):
     print('holes %d, worst row residual %.2f' % (len(rows), max(resid)))
     n = rows.max() - rows.min() + 1
     base = rows.min()
+    marks = []
+    for y in sorted(index):
+        fit = fits[np.searchsorted(SEAMS, y)]
+        if fit is not None:
+            s, phase, off = fit
+            marks.append((y - s * lx(y)) / PITCH - phase - (off - frac) - base)
+    # Measure edge marks independently of any proposed instruction boundaries.
+    nearest = np.rint(marks).astype(int)
+    assert len(index) == len(marks) and np.array_equal(nearest, np.arange(-11, 1460, 15))
+    print('99 index marks, nearest rows -11..1459 step 15, max offset %.3f rows'
+          % max(abs(marks - nearest)))
     grid = np.zeros((n, COLS), int)
     np.add.at(grid, (rows - base, k), 1)
     print('cells hit twice: %d' % (grid > 1).sum())
