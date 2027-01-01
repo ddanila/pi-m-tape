@@ -93,7 +93,10 @@ a = fix(read(E940)); command(A904); wait; b = fix(read(E940))
 XM[R6[11..8]] = b / a * R7 if R6[4] = 0, else a - b      (signed fractions)
 ```
 
-The ratio is 0 when b is not smaller than a in magnitude.
+The ratio is 0 when b is not smaller than a in magnitude. The division
+then sets result code 3, even though RD holds zero. The following multiply
+sets a fresh code. For 0/0 the model gives the magnitude rule priority.
+See the [command book checks](references/COMMANDS.md#numerical-and-io-checks).
 
 **9, block 0920: take samples, or compare with a limit**
 
@@ -163,8 +166,9 @@ Leo concludes that it is a **С5-12 or С5-11**:
 
 - Both have 128 words of internal RAM. All six routines together require
   318 words. 1000 is a documented С5-12 ROM base and start address.
-- They have exactly two «Функция» commands, multiply and divide (1979 manual,
-  p. 34). The tape uses just these.
+- The tape uses only multiply and divide of the «Функция» group (1979
+  manual, p. 34). The [1978 edition, p. 42](references/s5-12/commands.pdf#page=23)
+  allows extensions on the С5-12, so this is a compatibility check.
 - Their channels have 8 bits (p. 36), and the output of routine 1 is shifted to fit.
 - Registers can be reached through their memory addresses, as block 08F0 does.
 
@@ -176,7 +180,7 @@ February 1983 colophons. ТО §7.6 also documents debugging an application
 at 1000 in RAM while ТВДС runs at 6000. The entry points alone cannot
 identify a ROM version.
 
-Earlier or separate sources cited by Leo that we have not checked: the С5-12 command manual (1978), the С5-11
+The sources cited by Leo still to check include the С5-11
 technical description (1976), the С5-12 operating manual (1978), Sumin and
 Vasiliev (1983) and the 1985 factory handbook.
 
@@ -194,8 +198,10 @@ Language Handbook" (0.17-draft, 2026).
   to test the input-to-recorder and measurement-to-verdict paths.
 - `check_s5.py` varies the EF7C signal independently of the emulator,
   tests all 32 input selections, and checks each timer write and poll for
-  immediate and delayed responses. The register order is documented.
+  immediate, delayed and stalled responses. The register order is documented.
   Device readings and resident behavior are still modeled.
 - The conversion by 7004 is right for all 1024 magnitudes.
-- The last bit of a ratio with negative readings is not certain, because the
-  manuals do not state the rounding.
+- The [1980 book, pp. 76–77](references/galperin/book.md) specifies no
+  rounding. The last bit of a negative quotient still depends on the
+  truncation convention. Its operand diagram conflicts with the instruction
+  manual and fails the [scale test](references/COMMANDS.md#a-conflicting-operand-diagram).

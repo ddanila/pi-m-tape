@@ -25,6 +25,7 @@ to, and what the main program, which is not on the tape, looked like.
 | `steps.txt` | The numbered test steps |
 | `ALGORITHM.md` | What each routine does, based on Leo's work |
 | `check_overlays.py` | Runs the routines and compares them with that description |
+| [check_commands.py](check_commands.py) | Tests task banks, a period loader, branch masks, Q15 flags and setting widths |
 | [check_s5.py](check_s5.py) | Checks С5-12 port use, ROM offsets, XM mapping and variable input signals |
 | [check_reconstruction.py](check_reconstruction.py) | Tests RAM placement, dispatch, shared XM and the retouched shift |
 | `scan/` | JPEG scan, photos and checksums; the 60 MB PNG is not in the repository |
@@ -124,11 +125,16 @@ a measuring system.
 
 ## Checks
 
-[The factory documentation and 17 journal texts](references/README.md)
+[The factory documentation, 1978 command book, 1980 monograph and 20 journal texts](references/README.md)
 supply an independent [hardware comparison](references/HARDWARE.md).
 All ten external entry addresses fit in ROM chips DS1 and DS2 under
 type 1 addressing. An unshifted, always-visible 4K expansion at zero
 would put tape data over every entry. The actual XM interface is unknown.
+
+The [1978 instruction manual and debugger papers](references/COMMANDS.md)
+also constrain the task number. Only task 0 aliases the two readings to
+RC and RD. Task 7 is the only other complete register bank clear of every
+loaded overlay. A period byte loader fits this arrangement in simulation.
 
 [Two МПСС articles](references/mpss/README.md) are available as scanned pages
 and edited Russian texts with inline figures and editorial notes. The 1987
@@ -170,6 +176,7 @@ python3 check_overlays.py
 python3 check_diagnostics.py
 python3 check_reconstruction.py
 python3 check_s5.py
+python3 check_commands.py
 python3 diagnose_overlays.py check
 python3 references/check_sources.py
 python3 references/mpss/check_references.py

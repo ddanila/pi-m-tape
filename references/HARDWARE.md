@@ -53,6 +53,10 @@ board and chip position, the identification scheme described by
 documentation procedure as 0.303.009 Д and the dispatcher description
 and user guide as 0.303.008 Д1 and Д2.
 
+The [1980 book](galperin/book.md) describes the same dispatcher address
+but a different optional test area. See the [comparison](COMMANDS.md#memory-and-firmware)
+for the ROM part numbers, task layout and 2K RAM alternative.
+
 ## A constraint on XM
 
 The [family comparison](ep/1979-11-12/09-12.md), table 1, gives both

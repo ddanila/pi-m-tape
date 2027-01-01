@@ -228,7 +228,7 @@ OV2_0074:
 OV7_0028:
         MOV    R3,#0xE940              ; 0028  8130 E940
         CALL   R2,RES_READ             ; 002C  C120 106C  ; read E940 into R1, then save in RC or RD
-        MOV    (R9)+,R1                ; 0030  9119  ; byte addresses 0018, 001A alias RC, RD
+        MOV    (R9)+,R1                ; 0030  9119  ; byte addresses 0018, 001A alias task 0 RC, RD
         CMP    R9,#0x001C              ; 0032  3190 001C
         JZ     OV7_0046                ; 0036  E80E
         MOV    R3,#0xA904              ; 0038  8130 A904
@@ -247,8 +247,8 @@ OV7_0052:
         MOV    R8,R6                   ; 0052  8086
         AND    R8,#0x0010              ; 0054  5180 0010
         JMASK  7,OV7_0074              ; 0058  E71A
-        FUNC   RC,#1,RD                ; 005A  0DC1 00D0
-        FUNC   R7,#0,RD                ; 005E  0D70 00D0
+        FUNC   RC,#1,RD                ; 005A  0DC1 00D0  ; Q15 dividend RD, divisor RC, magnitude overflow gives RD=0 and result code 3
+        FUNC   R7,#0,RD                ; 005E  0D70 00D0  ; Q15 multiplier RD receives the product, 240 clocks after 260 for division
 OV7_0062:
         AND    R6,#0x0F00              ; 0062  5160 0F00
         SHR    R6,#8                   ; 0066  0468

@@ -138,7 +138,7 @@
   0024  08F2  0271  8190 0018  ВБ   R9 = #0018
 > 0028  08F4  0273  8130 E940  ВБ   R3 = #E940
   002C  08F6  0275  C120 106C  ПП   call 106C, return address in R2  ; read E940 into R1, then save in RC or RD
-  0030  08F8  0277  9119       ГР   [R9++] = R1  ; byte addresses 0018, 001A alias RC, RD
+  0030  08F8  0277  9119       ГР   [R9++] = R1  ; byte addresses 0018, 001A alias task 0 RC, RD
   0032  08F9  0278  3190 001C  СР   compare R9 with #001C
   0036  08FB  0280  E80E       ПВ   goto 0046 if zero
   0038  08FC  0281  8130 A904  ВБ   R3 = #A904
@@ -154,8 +154,8 @@
 > 0052  0909  0294  8086       ВБ   R8 = R6
   0054  090A  0295  5180 0010  УЛ   R8 = R8 & #0010
   0058  090C  0297  E71A       ПВ   goto 0074 if not zero
-  005A  090D  0298  0DC1 00D0  ФСТ  RD = RD / RC (fraction)
-  005E  090F  0300  0D70 00D0  ФСТ  RD = RD * R7 (fraction)
+  005A  090D  0298  0DC1 00D0  ФСТ  RD = RD / RC (fraction)  ; Q15 dividend RD, divisor RC, magnitude overflow gives RD=0 and result code 3
+  005E  090F  0300  0D70 00D0  ФСТ  RD = RD * R7 (fraction)  ; Q15 multiplier RD receives the product, 240 clocks after 260 for division
 > 0062  0911  0302  5160 0F00  УЛ   R6 = R6 & #0F00
   0066  0913  0304  0468       ЛПН  R6 >>= 8
   0068  0914  0305  801D       ВБ   R1 = RD

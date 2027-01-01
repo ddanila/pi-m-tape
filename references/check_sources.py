@@ -16,6 +16,12 @@ ISSUES = [
     ('1979-11-12', '09-12 26-27 46-48 48-49 49-50 51 103-105 108-114 114-116 116-117 118-119 119-121',
      '3f508593aec53351c0c294dd2009f48062d7190a59be45d4c95ca2db1a99fbe7',
      'cb2583d7ad86c69e8859fb49c6e3593f1e3cc174b43f0d1b29c1754c6e6f318c'),
+    ('1979-6', '29-33',
+     '7ce16e286cccdce09064aca8a5adec0e0550dfefd699dec516711d8e19b2767d',
+     'd167bb2ba4beac71c1e39842eb5c9793541544e366f4832bb9e7c686c42fabcc'),
+    ('1983-3', '31-32 53-54',
+     'ee29d87fd2e5080f09d6ebabd148a5c1560415acbdb2df34e69c3c88e2e60c04',
+     '5ae742d3d3919d5eeb084dfbbac59bb19dd257064bd6be7c3efba74cf079e493'),
 ]
 
 
@@ -36,13 +42,22 @@ def check_text(path):
 
 
 def main(originals):
-    assert len(originals) in (0, 2), 'supply both source issues or neither'
+    assert len(originals) in (0, 2, 4), 'supply the first two or all four issues in README order'
     index = (ROOT / 'README.md').read_text(encoding='utf-8')
     for path in ROOT.glob('*.md'):
         check_document(path)
+    book = ROOT / 'galperin'
+    assert sha256((book / 'scan.djvu').read_bytes()).hexdigest() == (
+        '6b21db6f54c84d507f690a9f3cd706c182b08ccd22a941a055a95cca69f3dcf5')
+    check_text(book / 'book.md')
     manual = ROOT / 's5-12'
     assert sha256((manual / 'scans.djvu').read_bytes()).hexdigest() == (
         'f7f6bcbc8dd59f588ea0321d7e2490ccce7e3a4d356e39cd5e3eed764ecb2520')
+    assert sha256((manual / 'commands.pdf').read_bytes()).hexdigest() == (
+        '34a3b790fe39b3fbf81619527fcc2dcc3189a3dd08d7b28f4cc30d6569a37f3d')
+    commands = check_text(manual / 'commands.md')
+    frames = {int(n) for n in re.findall(r'commands\.pdf#page=(\d+)', commands)}
+    assert frames == set(range(1, 41)), sorted(set(range(1, 41)) - frames)
     text = check_text(manual / 'manual.md')
     ie, to = text.split('# Техническое описание · 3.035.315 ТО')
     for section, counts in [(ie, [2, 3, 1, 3, 7, 5, 11, 3, 0, 7]),
@@ -65,14 +80,14 @@ def main(originals):
             pages.extend(p for p in range(bounds[0], bounds[-1] + 1) if p not in pages)
             assert f'(scans.pdf#page={pages.index(bounds[0]) + 1})' in text, name
             assert text.count('Статья поступила') == int(name != '51'), name
-        if originals:
+        if i < len(originals):
             source = Path(originals[i])
             assert sha256(source.read_bytes()).hexdigest() == source_digest
             for n, p in enumerate(pages, 1):
-                assert raster(pdf, n) == raster(source, p + 2), (issue, p)
+                assert raster(pdf, n) == raster(source, p + (3 if issue == '1983-3' else 2)), (issue, p)
         print(issue, len(articles.split()), 'texts,', len(pages), 'pages',
-              'matched at 300 dpi' if originals else 'in checked selection')
-    print('Factory scan, 130 bus rows, journal hashes and local links verified.')
+              'matched at 300 dpi' if i < len(originals) else 'in checked selection')
+    print('1980 book, factory scans, 40 command book frames, 130 bus rows, journal hashes and local links verified.')
 
 
 if __name__ == '__main__':

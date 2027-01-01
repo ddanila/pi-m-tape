@@ -13,9 +13,22 @@ of ТО figure 1. Cite the document code with the printed page, since pagination
 restarts. The ИЭ and ТО contact tables and electrical specifications differ
 in places. The edition retains both. These are historical sources.
 
+## Система команд, 1978
+
+[Russian technical reading edition](s5-12/commands.md) · [Museum scan](s5-12/commands.pdf) · [Retro-Computer.ru, record 986](https://retro-computer.ru/Lists/DocumentList/DispForm.aspx?ID=986)
+
+The cover identifies the С5-12. Inside, the book covers several С5 models.
+The title reads 0.30.008 Д, while the document series on pp. 7–9 uses
+0.303.008. The edition follows the sections in order, condensing the prose
+and normalizing formulas and tables. It is an abridged reference. Consult
+the scan for full text, figures, other worked examples and handwriting.
+The original file has 40 frames ending on printed p. 76. The contents
+advertise more tables than the scan supplies. See the [PI-M checks](COMMANDS.md)
+for testable consequences and discrepancies with other manuals.
+
 ## Электронная промышленность
 
-The two PDFs keep complete original pages in printed order, including
+The four journal PDFs keep complete original pages in printed order, including
 neighboring material. Each article links to its first scan. Shared pages
 appear just once. The selection covers the family, interfaces, software,
 program debugging, memory and comparable instruments. The 1978 language
@@ -48,6 +61,32 @@ article and the 1979 memory notice are included for context.
 - 118–119 · [Отладка алгоритмов и программ для систем управления электротермическим оборудованием](ep/1979-11-12/118-119.md)
 - 119–121 · [Средства отладки программ на базе микро-ЭВМ «Электроника С5-11»](ep/1979-11-12/119-121.md)
 
+### 1979 № 6
+
+[Scans, pp. 29–33](ep/1979-6/scans.pdf) · [Full issue](https://oldpc.su/lib/magaz/elecprom/1979-06.pdf)
+
+- 29–33 · [Редакционно-отладочный комплекс для микро-ЭВМ семейства «Электроника С5»](ep/1979-6/29-33.md)
+
+### 1983 № 3
+
+[Scans, pp. 31–32, 53–54](ep/1983-3/scans.pdf) · [Full issue](https://oldpc.su/lib/magaz/elecprom/1983-03.pdf)
+
+- 31–32 · [Функциональные модули для построения вычислительных комплексов на базе микроЭВМ «Электроника С5»](ep/1983-3/31-32.md)
+- 53–54 · [Отладочный комплекс на основе ВУМС «Электроника Д3-28»](ep/1983-3/53-54.md)
+
+## Микро-ЭВМ «Электроника С5» и их применение, 1980
+
+М. П. Гальперин, В. Я. Кузнецов, Ю. А. Маслеников, В. Е. Панкин,
+В. П. Цветов, А. И. Боровской. *Микро-ЭВМ «Электроника С5» и их применение*.
+Под ред. В. М. Пролейко. М., Советское радио, 1980. 160 с.
+[Original DjVu](galperin/scan.djvu) · [Edited technical selections](galperin/book.md) · [Source archive](http://publ.lib.ru/ARCHIVES/G/GAL%27PERIN_Mark_Petrovich/_Gal%27perin_M.P..html#0001) · [Catalog](https://sci.ru/disk/file/21208)
+
+The archive's Elect-C5.djv is preserved unchanged. The file has 159
+frames, including the contents on p. 157 and the colophon on p. 158.
+The 160-page count is bibliographic. The reading text covers selected
+material relevant to the reconstruction. See [the operand conflict
+and hardware checks](COMMANDS.md#the-1980-book-as-an-independent-check).
+
 ## Editorial scope and verification
 
 The Markdown editions use modernized punctuation, paragraph breaks and
@@ -59,17 +98,19 @@ handwritten changes. In particular see the model correction on p. 26, the
 dimensional example on p. 49 and the equipment matrix on p. 50 of 1979.
 The journal uses both generic and version-specific model names.
 
-Two Russian OCR models and separate column readings were used for review,
-with visual checks of the scans, including numerical data and disputed
-passages. The editions are reading texts, not certified diplomatic copies.
-Each journal issue has two unnumbered PDF pages before printed page 1.
-All 39 selected pages matched the source renderings at 300 dpi.
+The initial 39 journal pages used two Russian OCR models and separate
+column readings. For the nine additional pages, column OCR was checked
+against the source text layer and page images, including the diagrams
+on pp. 53–54. The 1978 command book's text layer is particularly noisy.
+Its reading edition uses the page images. Only original scans and final
+texts are kept here.
 
 Run `python3 references/check_sources.py` from the repository root.
-Optional arguments are the two original full issues, 1978 then 1979.
-With these it also compares every page using Poppler's `pdftoppm`.
-Neither the full issues nor intermediate recognition files are required
-for the normal check.
+Optionally pass the full issues in order 1978 № 5, 1979 № 11–12,
+1979 № 6, 1983 № 3. The first two alone are also supported. The check
+compares selected pages with their sources using Poppler at 300 dpi.
+The first three issues have a two-page offset and the 1983 issue has
+a three-page offset for the selected pages.
 
 Original publications, figures and their transcriptions retain their
 respective rights. The repository license covers project code and analysis.

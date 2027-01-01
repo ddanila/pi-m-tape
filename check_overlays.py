@@ -75,6 +75,10 @@ def run(slot, r6, r7, xm, readings, seen, *, trace=None, exchanges=None,
         return value
 
     def store(a, v):
+        # 1978 §2.4.2: even ГР first reads the port. No sampled value
+        # is known. Keep this distinct from software polls and the R4 stub.
+        if a >= 0xE000 and a != CONTROL and trace is not None:
+            emit('port-pre-read', address=a, source='instruction-model')
         emit('memory-write', address=a, value=v,
              source='ram' if a < 256 else 'device-stand-in')
         if a < 256:
@@ -148,11 +152,15 @@ def run(slot, r6, r7, xm, readings, seen, *, trace=None, exchanges=None,
                 r, d = ram[ram[0] // 2] >> 4 & 15, signed(ram[a])
                 ram[0] += 2
                 v = signed(ram[r])
-                if b:                               # p. 42: 0 if the dividend is not smaller
-                    q = 0 if abs(v) >= abs(d) else int(abs(v) * 32768 // abs(d)) * (1 if v * d >= 0 else -1)
+                # 1978 pp. 53–54. Give the magnitude rule priority
+                # at 0/0. The sign of a valid quotient comes from both inputs.
+                if b and abs(v) >= abs(d):
+                    ram[r], flag = 0, 3
+                elif b:
+                    q = abs(v) * 32768 // abs(d)
+                    ram[r] = result(-q if v * d < 0 else q)
                 else:
-                    q = v * d >> 15
-                ram[r] = result(q)
+                    ram[r] = result(v * d >> 15)
             else:
                 raise ValueError('%04X' % w)
             continue
@@ -193,7 +201,7 @@ def run(slot, r6, r7, xm, readings, seen, *, trace=None, exchanges=None,
         elif op == 5:
             ram[a] = result(ram[a] & get())
         elif op == 11:
-            ram[a] = result(ram[a] << get())
+            ram[a] = result(ram[a] << (get() & 15))
         else:
             raise ValueError('%04X' % w)
     raise RuntimeError('no exit')

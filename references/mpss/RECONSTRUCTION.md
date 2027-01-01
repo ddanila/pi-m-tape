@@ -123,6 +123,9 @@ cause. Here the reference algorithm predicts ordered XM accesses, device
 selectors, commands, the probable wait, control writes, timer programming,
 polls and exits. Poll counts come from the deterministic stand-ins. Register
 aliases such as the two writes to RC and RD are internal RAM events.
+The full trace also records an implicit `port-pre-read` before each of
+the [six direct I/O stores](../COMMANDS.md). Its value is unknown. It
+consumes no scripted poll and has no separate logical exchange.
 
 All 21 resident call sites are annotated in [listing.txt](../../listing.txt)
 and [modern.asm](../../asm/modern.asm). The fixtures exercise every site
