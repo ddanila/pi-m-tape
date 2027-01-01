@@ -43,16 +43,16 @@
   0082  0851  0166  8130 00BB  ВБ   R3 = #00BB
   0086  0853  0168  C120 1090  ПП   call 1090, return address in R2  ; send RF to 00BB before timer setup
   008A  0855  0170  9434       ГР   [R4] = R3
-> 008C  0856  0171  9530 EFFE  ГР   [EFFE] = R3  ; reset timer, RB=00F4 for item or 00F0 for pause
-  0090  0858  0173  9530 EFE6  ГР   [EFE6] = R3
+> 008C  0856  0171  9530 EFFE  ГР   [EFFE] = R3  ; reset all timer channels by access; RB=00F4 item or 00F0 pause
+  0090  0858  0173  9530 EFE6  ГР   [EFE6] = R3  ; program C (R3=00BB if preserved by 1090)
   0094  085A  0175  061A       РОР  R1 = 0; R1 += 1
-  0096  085B  0176  9510 EFE4  ГР   [EFE4] = R1
+  0096  085B  0176  9510 EFE4  ГР   [EFE4] = R1  ; program B with 1
   009A  085D  0178  801B       ВБ   R1 = RB
   009C  085E  0179  0414       ЛПН  R1 >>= 4
-  009E  085F  0180  9510 EFE2  ГР   [EFE2] = R1
+  009E  085F  0180  9510 EFE2  ГР   [EFE2] = R1  ; load upper A stage first (F)
   00A2  0861  0182  51B0 000F  УЛ   RB = RB & #000F
-  00A6  0863  0184  95B0 EFE0  ГР   [EFE0] = RB
-> 00AA  0865  0186  8510 EFE6  ВБ   R1 = [EFE6]
+  00A6  0863  0184  95B0 EFE0  ГР   [EFE0] = RB  ; lower A stage admits input clock (4 item, 0 pause)
+> 00AA  0865  0186  8510 EFE6  ВБ   R1 = [EFE6]  ; read C counter; retry while the whole word is zero
   00AE  0867  0188  5011       УЛ   R1 = R1 & R1
   00B0  0868  0189  F8F8       ПН   goto 00AA if zero
   00B2  0869  0190  0658       РОР  R5 = 0
@@ -77,7 +77,7 @@
   002C  0886  0227  0614       РОР  R1 = ~R1
   002E  0887  0228  81A0 B1B5  ВБ   RA = #B1B5
   0032  0889  0230  0418       ЛПН  R1 >>= 8
-  0034  088A  0231  9510 FF78  ГР   [FF78] = R1
+  0034  088A  0231  9510 FF78  ГР   [FF78] = R1  ; ЦВых1 replace byte; one logical zero in bits 7..3
   0038  088C  0233  94A4       ГР   [R4] = RA  ; control word B1B5, low byte B5
   003A  088D  0234  0614       РОР  R1 = ~R1
 > 003C  088E  0235  0612       РОР  R1 += 1
@@ -174,7 +174,7 @@
   0028  0924  0387  80B6       ВБ   RB = R6
   002A  0925  0388  51B0 00F0  УЛ   RB = RB & #00F0
   002E  0927  0390  E744       ПВ   goto 0074 if not zero
-> 0030  0928  0391  8550 EF7C  ВБ   R5 = [EF7C]
+> 0030  0928  0391  8550 EF7C  ВБ   R5 = [EF7C]  ; ЦВХ3 wait for logical 0020 clear; no read-clear command
   0034  092A  0393  5150 0020  УЛ   R5 = R5 & #0020
   0038  092C  0395  F7F6       ПН   goto 0030 if not zero
   003A  092D  0396  06C8       РОР  RC = 0
@@ -190,8 +190,8 @@
   0058  093C  0411  C120 10A4  ПП   call 10A4, return address in R2  ; save converted sample at XM[R7]
   005C  093E  0413  0672       РОР  R7 += 1
   005E  093F  0414  06D1       РОР  RD -= 1
-  0060  0940  0415  E80E       ПВ   goto 0070 if zero  ; last sample exits without waiting for EF7C high
-> 0062  0941  0416  8550 EF7C  ВБ   R5 = [EF7C]
+  0060  0940  0415  E80E       ПВ   goto 0070 if zero  ; last sample skips re-arm
+> 0062  0941  0416  8550 EF7C  ВБ   R5 = [EF7C]  ; ЦВХ3 wait for logical 0020 set; other bits ignored
   0066  0943  0418  5150 0020  УЛ   R5 = R5 & #0020
   006A  0945  0420  F8F6       ПН   goto 0062 if zero
   006C  0946  0421  94C4       ГР   [R4] = RC

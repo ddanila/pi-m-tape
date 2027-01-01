@@ -202,7 +202,14 @@ It is **not optical evidence** that the film contains `049C`, and `049B` is a
 synthetic mutation, not a newly observed candidate reading. The film still
 needs direct inspection.
 
-## Next archival targets, not already consulted sources
+## Follow-up sources
+
+References 3 and 4 are now [available with the other 1978–79 papers](../README.md).
+The [hardware comparison](../HARDWARE.md) also uses the С5-12 factory
+manual. The direct peripheral names are independently supported. The
+resident call meanings are still hypotheses.
+
+### Remaining archival targets
 
 The 1984 article's bibliography supplies specific leads:
 
@@ -210,12 +217,7 @@ The 1984 article's bibliography supplies specific leads:
    «Автоматизированная система документирования разработок и заказа БИС ПЗУ
    микроЭВМ», *Электронная техника*, серия 3, 1978, вып.3, pp.43–47.
    Best lead for the referenced tape-format/control conventions.
-2. Reference 3: «Принципы создания программного обеспечения микроЭВМ
-   семейства “Электроника С5”», *Электронная промышленность*, 1978, вып.5,
-   pp.35–36; and reference 4, Ю. А. Маслеников, «Развитие программного
-   обеспечения микроЭВМ “Электроника С5”», 1979, вып.11–12, pp.108–114.
-   Earlier-family software context may be closer to С5-11/12.
-3. Reference 8: *МикроЭВМ «Электроника С5» и их применение*, edited by
+2. Reference 8: *МикроЭВМ «Электроника С5» и их применение*, edited by
    В. М. Пролейко, Советское радио, 1980. Seek device/ROM interface details.
 
 These are bibliographic leads transcribed from the supplied article, not claims

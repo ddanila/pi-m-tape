@@ -23,6 +23,11 @@ resident/device stand-ins; its event indices are not physical bus cycles.
   The main program copies a routine from XM to the С5's RAM at 0020 to run it.
 - A routine reaches XM only through the main program: 10B8 loads a word, 10A4 stores one.
 
+The [factory map](references/HARDWARE.md) constrains a simple 4096-word
+С5-125 interpretation. In the normal ROM layout, doubling XM word indices
+without a base offset places the entire load inside ROM. A static expansion
+in zones 2–4 avoids this. Other storage arrangements remain possible.
+
 ## Commands
 
 The routines take parameters in R6 and R7. The proposed dispatcher uses
@@ -119,8 +124,11 @@ record(w): send each nonzero group of three bits, w[2..0], w[5..3], w[8..6], as 
            always send w[11..9] as E000 OR group; then pause
 ```
 
-Every item sent to BB is timed by the computer's own timer at EFE0-EFE6, reset
-through EFFE: 60 input pulses for an item, 240 for the pause.
+After an item and again for the pause the routine accesses EFFE to reset
+the timer, writes C, B, A high, A low and waits for C to read nonzero.
+A gets F then 4 for an item, F then 0 for the pause. Leo's 60 and 240
+input periods follow if A is a divider with 0 encoding 16. The jumpers,
+clock and connection to C are unknown. See the [timer analysis](references/HARDWARE.md#direct-bus-accesses).
 
 The recorder only gets bits 0–11. In particular, both verdicts 1000 and
 2000 would send just E000 if recorded directly. Any distinct indication
@@ -135,8 +143,8 @@ good (1000) or bad (2000), and 13 looks for a bad one.
 
 Leo concludes that it is a **С5-12 or С5-11**:
 
-- Their RAM is 128 words, enough for one routine at a time, which explains the
-  second memory. 1000 is the first address of their ROM and a start address.
+- Both have 128 words of internal RAM. All six routines together require
+  318 words. 1000 is a documented С5-12 ROM base and start address.
 - They have exactly two «Функция» commands, multiply and divide (1979 manual,
   p. 34). The tape uses just these.
 - Their channels have 8 bits (p. 36), and the output of routine 1 is shifted to fit.
@@ -145,7 +153,12 @@ Leo concludes that it is a **С5-12 or С5-11**:
 The С5-01 and С5-02 would also run the code, but have enough RAM to hold all six
 routines at once, so they are less likely.
 
-Leo's sources, which we have not seen: the С5-12 command manual (1978), the С5-11
+The [С5-12 ИЭ and ТО](references/s5-12/manual.md) consulted here have
+February 1983 colophons. ТО §7.6 also documents debugging an application
+at 1000 in RAM while ТВДС runs at 6000. The entry points alone cannot
+identify a ROM version.
+
+Earlier or separate sources cited by Leo that we have not checked: the С5-12 command manual (1978), the С5-11
 technical description (1976), the С5-12 operating manual (1978), Sumin and
 Vasiliev (1983) and the 1985 factory handbook.
 
@@ -161,6 +174,10 @@ Language Handbook" (0.17-draft, 2026).
 - We also check the ordered exchanges, RB on status exit, and R8 on search
   exit. [Reconstruction tests](check_reconstruction.py) keep XM across calls
   to test the input-to-recorder and measurement-to-verdict paths.
+- `check_s5.py` varies the EF7C signal independently of the emulator,
+  tests all 32 input selections, and checks each timer write and poll for
+  immediate and delayed responses. The register order is documented.
+  Device readings and resident behavior are still modeled.
 - The conversion by 7004 is right for all 1024 magnitudes.
 - The last bit of a ratio with negative readings is not certain, because the
   manuals do not state the rounding.

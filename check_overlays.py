@@ -27,7 +27,8 @@ def exchange(kind, address=None, value=None, source=None, **_):
 
 
 def run(slot, r6, r7, xm, readings, seen, *, trace=None, exchanges=None,
-        overrides=None, limit=400000, run_base=RUN):
+        overrides=None, limit=400000, run_base=RUN, port_read=None):
+    """Optionally supply logical port samples by address instead of the default polls."""
     base, n = ENTRY[slot]
     overrides = {} if overrides is None else overrides
     if limit <= 0:
@@ -57,6 +58,10 @@ def run(slot, r6, r7, xm, readings, seen, *, trace=None, exchanges=None,
     def load(a):
         if a < 256:
             value = ram[a // 2]
+        elif port_read is not None and a in (0xEF7C, 0xEFE6):
+            value = port_read(a)
+            if not isinstance(value, int) or not 0 <= value <= 0xFFFF:
+                raise ValueError('port sample must be a word')
         elif a == 0xEF7C:                           # paced input: each wait passes on its second poll
             polls[0] += 1
             value = 0x20 if polls[0] // 2 % 2 == 0 else 0

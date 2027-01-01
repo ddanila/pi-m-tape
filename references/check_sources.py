@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+"""Check archived sources, article boundaries, scan links and factory tables."""
+from hashlib import sha256
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+from mpss.check_references import check_document
+
+ROOT = Path(__file__).resolve().parent
+ISSUES = [
+    ('1978-5', '30-32 33-34 35-36 37-38 38-39',
+     'e7c7ff835d3530e2e1d38c0ee22020b88df64f3cd7908746f9258384f29e1d32',
+     'd3fc03d6dea0335f3b3df73d9812f94a67a31231428351254c2ba1ff77145311'),
+    ('1979-11-12', '09-12 26-27 46-48 48-49 49-50 51 103-105 108-114 114-116 116-117 118-119 119-121',
+     '3f508593aec53351c0c294dd2009f48062d7190a59be45d4c95ca2db1a99fbe7',
+     'cb2583d7ad86c69e8859fb49c6e3593f1e3cc174b43f0d1b29c1754c6e6f318c'),
+]
+
+
+def raster(pdf, page):
+    cmd = ['pdftoppm', '-singlefile', '-r', '300', '-f', str(page), str(pdf)]
+    return sha256(subprocess.check_output(cmd)).digest()
+
+
+def check_text(path):
+    check_document(path)
+    text = path.read_text(encoding='utf-8')
+    prose = re.sub(r'^\d+\) ', '', text, flags=re.M)
+    for left, right in ['()', '[]', '«»']:
+        assert prose.count(left) == prose.count(right), (path, left)
+    for table in re.findall(r'(?m)(?:^\|.*\|$\n)+', text):
+        assert len({row.count('|') for row in table.splitlines()}) == 1, path
+    return text
+
+
+def main(originals):
+    assert len(originals) in (0, 2), 'supply both source issues or neither'
+    index = (ROOT / 'README.md').read_text(encoding='utf-8')
+    for path in ROOT.glob('*.md'):
+        check_document(path)
+    manual = ROOT / 's5-12'
+    assert sha256((manual / 'scans.djvu').read_bytes()).hexdigest() == (
+        'f7f6bcbc8dd59f588ea0321d7e2490ccce7e3a4d356e39cd5e3eed764ecb2520')
+    text = check_text(manual / 'manual.md')
+    ie, to = text.split('# Техническое описание · 3.035.315 ТО')
+    for section, counts in [(ie, [2, 3, 1, 3, 7, 5, 11, 3, 0, 7]),
+                            (to, [3, 2, 18, 8, 12, 8, 7])]:
+        expected = [f'{i}.{j}.' for i, count in enumerate(counts, 1) for j in range(1, count + 1)]
+        assert re.findall(r'^(?:### )?(\d+\.\d+\.) ', section, re.M) == expected
+    buses = re.findall(r'^\| (\d+) \| ХС[1-4]:[АБ]\d+ \| [^|]+ \| [^|]+ \|$', text, re.M)
+    assert list(map(int, buses)) == list(range(1, 131))
+    for i, (issue, articles, digest, source_digest) in enumerate(ISSUES):
+        directory = ROOT / 'ep' / issue
+        pdf = directory / 'scans.pdf'
+        assert sha256(pdf.read_bytes()).hexdigest() == digest, issue
+        assert {p.stem for p in directory.glob('*.md')} == set(articles.split())
+        pages = []
+        for name in articles.split():
+            path = directory / (name + '.md')
+            assert str(path.relative_to(ROOT)) in index
+            text = check_text(path)
+            bounds = list(map(int, name.split('-')))
+            pages.extend(p for p in range(bounds[0], bounds[-1] + 1) if p not in pages)
+            assert f'(scans.pdf#page={pages.index(bounds[0]) + 1})' in text, name
+            assert text.count('Статья поступила') == int(name != '51'), name
+        if originals:
+            source = Path(originals[i])
+            assert sha256(source.read_bytes()).hexdigest() == source_digest
+            for n, p in enumerate(pages, 1):
+                assert raster(pdf, n) == raster(source, p + 2), (issue, p)
+        print(issue, len(articles.split()), 'texts,', len(pages), 'pages',
+              'matched at 300 dpi' if originals else 'in checked selection')
+    print('Factory scan, 130 bus rows, journal hashes and local links verified.')
+
+
+if __name__ == '__main__':
+    main(sys.argv[1:])

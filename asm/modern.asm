@@ -27,13 +27,13 @@ RES_XM_LOAD     .EQU 0x10B8          ; R1 := XM[R1]
 RES_EXIT_STATUS .EQU 0x1276          ; finished, device status in RB
 RES_EXIT_PASS   .EQU 0x127E          ; finished, no failure found
 RES_EXIT_FAIL   .EQU 0x1282          ; finished, failure found
-DIN3            .EQU 0xEF7C          ; digital input 3
-TIMER_A_LOW     .EQU 0xEFE0          ; timer channel A, low stage
-TIMER_A_HIGH    .EQU 0xEFE2          ; timer channel A, high stage
-TIMER_B         .EQU 0xEFE4          ; timer channel B
-TIMER_C         .EQU 0xEFE6          ; timer channel C
-TIMER_RESET     .EQU 0xEFFE          ; timer reset
-DOUT1           .EQU 0xFF78          ; digital output 1
+DIN3            .EQU 0xEF7C          ; ЦВХ3, mode on ХС1:Б21
+TIMER_A_LOW     .EQU 0xEFE0          ; timer A low, admits clock ХС1:А19
+TIMER_A_HIGH    .EQU 0xEFE2          ; timer A high, output ХС1:Б25
+TIMER_B         .EQU 0xEFE4          ; timer B, ХС1:А16 to ХС1:Б24
+TIMER_C         .EQU 0xEFE6          ; timer C, ХС1:Б18 to ХС1:Б22, readable
+TIMER_RESET     .EQU 0xEFFE          ; access resets timer A/B/C
+DOUT1           .EQU 0xFF78          ; ЦВых1, replace byte
 
 ; ==== Overlay table: load address and length in words ====
 
@@ -105,17 +105,17 @@ OV14_007C:
         CALL   R2,RES_WRITE            ; 0086  C120 1090  ; send RF to 00BB before timer setup
         MOV    (R4),R3                 ; 008A  9434
 OV14_008C:
-        MOV    @#TIMER_RESET,R3        ; 008C  9530 EFFE  ; reset timer, RB=00F4 for item or 00F0 for pause
-        MOV    @#TIMER_C,R3            ; 0090  9530 EFE6
+        MOV    @#TIMER_RESET,R3        ; 008C  9530 EFFE  ; reset all timer channels by access; RB=00F4 item or 00F0 pause
+        MOV    @#TIMER_C,R3            ; 0090  9530 EFE6  ; program C (R3=00BB if preserved by 1090)
         ONE    R1                      ; 0094  061A
-        MOV    @#TIMER_B,R1            ; 0096  9510 EFE4
+        MOV    @#TIMER_B,R1            ; 0096  9510 EFE4  ; program B with 1
         MOV    R1,RB                   ; 009A  801B
         SHR    R1,#4                   ; 009C  0414
-        MOV    @#TIMER_A_HIGH,R1       ; 009E  9510 EFE2
+        MOV    @#TIMER_A_HIGH,R1       ; 009E  9510 EFE2  ; load upper A stage first (F)
         AND    RB,#0x000F              ; 00A2  51B0 000F
-        MOV    @#TIMER_A_LOW,RB        ; 00A6  95B0 EFE0
+        MOV    @#TIMER_A_LOW,RB        ; 00A6  95B0 EFE0  ; lower A stage admits input clock (4 item, 0 pause)
 OV14_00AA:
-        MOV    R1,@#TIMER_C            ; 00AA  8510 EFE6
+        MOV    R1,@#TIMER_C            ; 00AA  8510 EFE6  ; read C counter; retry while the whole word is zero
         AND    R1,R1                   ; 00AE  5011
         JZ     OV14_00AA               ; 00B0  F8F8
         CLR    R5                      ; 00B2  0658
@@ -149,7 +149,7 @@ OV1_0024:
         NOT    R1                      ; 002C  0614
         MOV    RA,#0xB1B5              ; 002E  81A0 B1B5
         SHR    R1,#8                   ; 0032  0418
-        MOV    @#DOUT1,R1              ; 0034  9510 FF78
+        MOV    @#DOUT1,R1              ; 0034  9510 FF78  ; ЦВых1 replace byte; one logical zero in bits 7..3
         MOV    (R4),RA                 ; 0038  94A4  ; control word B1B5, low byte B5
         NOT    R1                      ; 003A  0614
 OV1_003C:
@@ -275,7 +275,7 @@ OV7_0074:
         AND    RB,#0x00F0              ; 002A  51B0 00F0
         JMASK  7,OV9_0074              ; 002E  E744
 OV9_0030:
-        MOV    R5,@#DIN3               ; 0030  8550 EF7C
+        MOV    R5,@#DIN3               ; 0030  8550 EF7C  ; ЦВХ3 wait for logical 0020 clear; no read-clear command
         AND    R5,#0x0020              ; 0034  5150 0020
         JMASK  7,OV9_0030              ; 0038  F7F6
         CLR    RC                      ; 003A  06C8
@@ -292,9 +292,9 @@ OV9_0056:
         CALL   R2,RES_XM_STORE         ; 0058  C120 10A4  ; save converted sample at XM[R7]
         INC    R7                      ; 005C  0672
         DEC    RD                      ; 005E  06D1
-        JZ     OV9_0070                ; 0060  E80E  ; last sample exits without waiting for EF7C high
+        JZ     OV9_0070                ; 0060  E80E  ; last sample skips re-arm
 OV9_0062:
-        MOV    R5,@#DIN3               ; 0062  8550 EF7C
+        MOV    R5,@#DIN3               ; 0062  8550 EF7C  ; ЦВХ3 wait for logical 0020 set; other bits ignored
         AND    R5,#0x0020              ; 0066  5150 0020
         JZ     OV9_0062                ; 006A  F8F6
         MOV    (R4),RC                 ; 006C  94C4

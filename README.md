@@ -25,6 +25,7 @@ to, and what the main program, which is not on the tape, looked like.
 | `steps.txt` | The numbered test steps |
 | `ALGORITHM.md` | What each routine does, based on Leo's work |
 | `check_overlays.py` | Runs the routines and compares them with that description |
+| [check_s5.py](check_s5.py) | Checks С5-12 port use, ROM offsets, XM mapping and variable input signals |
 | [check_reconstruction.py](check_reconstruction.py) | Tests RAM placement, dispatch, shared XM and the retouched shift |
 | `scan/` | JPEG scan, photos and checksums; the 60 MB PNG is not in the repository |
 
@@ -77,7 +78,10 @@ the 1979 programming manual, «Микро-ЭВМ семейства "Элект�
   See the [placement test](references/mpss/RECONSTRUCTION.md#where-the-overlays-run).
 - Block 08F0 stores two readings at 0018 and 001A, then uses registers RC and RD.
   On the С5 these are the same cells.
-- Device addresses such as EF7C and FF78 are in the manual's I/O range, E000 up.
+- The [С5-12 factory description](references/s5-12/manual.md) matches
+  all seven directly addressed ports. The output selector is ЦВых1,
+  the sample handshake uses ЦВХ3, and the recorder programs timer A
+  high stage first and polls C.
 - The code is coherent: `0691 F7EE` counts R9 down and loops, `0614 0612`
   negates, `0DC1 00D0 0D70 00D0` divides, then multiplies.
 
@@ -120,6 +124,12 @@ a measuring system.
 
 ## Checks
 
+[The factory documentation and 17 journal texts](references/README.md)
+supply an independent [hardware comparison](references/HARDWARE.md).
+All ten external entry addresses fit in ROM chips DS1 and DS2 under
+type 1 addressing. An unshifted, always-visible 4K expansion at zero
+would put tape data over every entry. The actual XM interface is unknown.
+
 [Two МПСС articles](references/mpss/README.md) are available as scanned pages
 and edited Russian texts with inline figures and editorial notes. The 1987
 article inspired the repeatable overlay traces and first-divergence experiments.
@@ -157,7 +167,9 @@ python3 asm.py
 python3 check_overlays.py
 python3 check_diagnostics.py
 python3 check_reconstruction.py
+python3 check_s5.py
 python3 diagnose_overlays.py check
+python3 references/check_sources.py
 python3 references/mpss/check_references.py
 ```
 
@@ -166,5 +178,5 @@ python3 references/mpss/check_references.py
 The scripts, reports, decoded data tables and assembly files are distributed under
 [GPL v3](LICENSE). This does not cover the original program recorded on the tape,
 whose authors are unknown, or Leo's own documents, which are not included here.
-The magazine scans, transcriptions and source-derived figures retain their original
-rights; their inclusion under `references/mpss` does not relicense them under GPL.
+The manual and journal scans, transcriptions and source-derived figures under
+`references` retain their original rights and are outside the GPL grant.

@@ -101,11 +101,20 @@ CALLS = {
     0x097C: (0x10B8, 'check XM[RA] for 2000, stop at first match'),
 }
 NOTES = {
-    0x0856: 'reset timer, RB=00F4 for item or 00F0 for pause',
+    # С5-12 ТО 3.035.315, tables 1–3 and §§6.3.5–9. Logical levels.
+    0x0856: 'reset all timer channels by access; RB=00F4 item or 00F0 pause',
+    0x0858: 'program C (R3=00BB if preserved by 1090)',
+    0x085B: 'program B with 1',
+    0x085F: 'load upper A stage first (F)',
+    0x0863: 'lower A stage admits input clock (4 item, 0 pause)',
+    0x0865: 'read C counter; retry while the whole word is zero',
+    0x088A: 'ЦВых1 replace byte; one logical zero in bits 7..3',
     0x088C: 'control word B1B5, low byte B5',
     0x0899: 'PC already advanced: fall through, not a subroutine return',
     0x08F8: 'byte addresses 0018, 001A alias RC, RD',
-    0x0940: 'last sample exits without waiting for EF7C high',
+    0x0928: 'ЦВХ3 wait for logical 0020 clear; no read-clear command',
+    0x0940: 'last sample skips re-arm',
+    0x0941: 'ЦВХ3 wait for logical 0020 set; other bits ignored',
     0x0977: 'retouched row 472: extract count from high nibble',
 }
 

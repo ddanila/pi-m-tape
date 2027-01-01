@@ -37,13 +37,13 @@ NAMES = {                                # Leo's names
     0x1276: ('RES_EXIT_STATUS', 'finished, device status in RB'),
     0x127E: ('RES_EXIT_PASS', 'finished, no failure found'),
     0x1282: ('RES_EXIT_FAIL', 'finished, failure found'),
-    0xEF7C: ('DIN3', 'digital input 3'),
-    0xEFE0: ('TIMER_A_LOW', 'timer channel A, low stage'),
-    0xEFE2: ('TIMER_A_HIGH', 'timer channel A, high stage'),
-    0xEFE4: ('TIMER_B', 'timer channel B'),
-    0xEFE6: ('TIMER_C', 'timer channel C'),
-    0xEFFE: ('TIMER_RESET', 'timer reset'),
-    0xFF78: ('DOUT1', 'digital output 1'),
+    0xEF7C: ('DIN3', 'ЦВХ3, mode on ХС1:Б21'),
+    0xEFE0: ('TIMER_A_LOW', 'timer A low, admits clock ХС1:А19'),
+    0xEFE2: ('TIMER_A_HIGH', 'timer A high, output ХС1:Б25'),
+    0xEFE4: ('TIMER_B', 'timer B, ХС1:А16 to ХС1:Б24'),
+    0xEFE6: ('TIMER_C', 'timer C, ХС1:Б18 to ХС1:Б22, readable'),
+    0xEFFE: ('TIMER_RESET', 'access resets timer A/B/C'),
+    0xFF78: ('DOUT1', 'ЦВых1, replace byte'),
 }
 inv = lambda d: {v: k for k, v in d.items()}
 long_form = lambda w: w >> 8 == 0x0D or 1 <= w >> 12 <= 13 and ((w >> 8 & 3) >= 2 or (w >> 8 & 3) == 1 and w & 15 == 0)
