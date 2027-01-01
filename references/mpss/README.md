@@ -1,14 +1,16 @@
 # Микропроцессорные средства и системы
 
-| Issue and printed pages | Russian transcription | Original pages |
+| Issue and printed pages | Russian edition | Original pages |
 | --- | --- | --- |
 | 1984 № 2, 49–51 | [Стандартное резидентное программное обеспечение микроЭВМ «Электроника С5»](1984-2-s5-resident/article.md) | [PDF](1984-2-s5-resident/scans.pdf) |
 | 1987 № 2, 14–17 | [Программное обеспечение комплекса функционального диагностирования микроЭВМ «Электроника С5-21М»](1987-2-s5-diagnostics/article.md) | [PDF](1987-2-s5-diagnostics/scans.pdf) |
 
 Each PDF contains complete magazine pages, including parts of neighboring articles.
-The transcriptions follow the printed text through the bibliography and submission
-date. Line breaks and typography are normalized. Footnotes flag apparent misprints
-and uncertain readings. The 1984 software map is editorial. The four 1987 figures
+The edited texts include the bibliographies and submission dates. They correct
+grammar and apparent misprints. Footnotes record the printed readings where
+technical details differ, including the conjectured compiler size and the
+repeated end marker in the second operator directive.
+The 1984 software map is editorial. The four 1987 figures
 are redrawings, with a pin table and the data records from figure 3.
 
 [Reconstruction notes](RECONSTRUCTION.md) explain what these sources establish
