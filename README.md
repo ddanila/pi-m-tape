@@ -21,10 +21,11 @@ to, and what the main program, which is not on the tape, looked like.
 | `memory.bin`, `rows.bin` | The same as binary: words from 0800, big endian; and punched rows as 3 bytes each |
 | `asm/soviet.asm` | The code in the mnemonics of the 1979 manual |
 | `asm/modern.asm` | The same code in the modern assembly language of Leo's S5 handbook |
-| `listing.txt` | The same code with each instruction explained |
+| `listing.txt` | Instructions with byte PCs, XM words, film rows and resident call notes |
 | `steps.txt` | The numbered test steps |
 | `ALGORITHM.md` | What each routine does, based on Leo's work |
 | `check_overlays.py` | Runs the routines and compares them with that description |
+| [check_reconstruction.py](check_reconstruction.py) | Tests RAM placement, dispatch, shared XM and the retouched shift |
 | `scan/` | JPEG scan, photos and checksums; the 60 MB PNG is not in the repository |
 
 ## Leader
@@ -70,7 +71,10 @@ the 1979 programming manual, «Микро-ЭВМ семейства "Элект�
 - Every jump and call inside a block lands on an instruction.
 - Register 0 is the program counter, E and F are jumps forward and back with a
   result mask, and call saves the return address in a register, as in the manual.
-- The 16 registers occupy bytes 0000-001F. The code runs from 0020, just after.
+- The 16 registers occupy bytes 0000-001F. The evidence for 0020
+  comes from the recorder. Of 23 common bases in the 128-word RAM model,
+  only 0020 reproduces the expected exchanges with the original call operands.
+  See the [placement test](references/mpss/RECONSTRUCTION.md#where-the-overlays-run).
 - Block 08F0 stores two readings at 0018 and 001A, then uses registers RC and RD.
   On the С5 these are the same cells.
 - Device addresses such as EF7C and FF78 are in the manual's I/O range, E000 up.
@@ -104,8 +108,12 @@ hex unless marked otherwise. The patterns are facts; the last column is our inte
 | 470-490 | code 24 is 4000, then 2000 plus 12, 2000 or 4000 decimal | a value set to three levels |
 
 - Every step from 40 on ends with code 00, value 0020, probably an end mark.
-- Codes 51 and 52 carry the two words of a command, as in the load blocks.
-  `F801 0331` in the setup group calls routine 1.
+- Codes 51 and 52 also alternate in the load blocks. Pairing them in order
+  after loading gives 53 pairs. **Only one directly selects a loaded overlay**
+  by the low nibble of the first word. Setup rows 515–516 give `F801 0331`,
+  which would scan five inputs into the first five cells read by routine 14.
+  All 49 pairs in the numbered steps select empty slots under that rule.
+  See the [counts and interpretation](references/mpss/RECONSTRUCTION.md#what-51-and-52-can-tell-us).
 
 With "поверка" (verification) on the leader, this looks like the verification of
 a measuring system.
@@ -113,7 +121,7 @@ a measuring system.
 ## Checks
 
 [Two МПСС articles](references/mpss/README.md) are available as scanned pages
-and Russian transcriptions with inline figures and editorial notes. The 1987
+and edited Russian texts with inline figures and editorial notes. The 1987
 article inspired the repeatable overlay traces and first-divergence experiments.
 Neither article identifies the host ROM.
 
@@ -132,8 +140,10 @@ Neither article identifies the host ROM.
   should be checked against the film. The code supports it: the word completes
   a "take the top four bits" sequence that also occurs in block 0920.
 - `check_overlays.py`: 2400 random runs of the routines agree with ALGORITHM.md.
-- `check_diagnostics.py`: 12 repeatable fixtures, transparent tracing and a
-  synthetic mutation at retouched word `0977`; no source tape words are changed.
+- `check_diagnostics.py`: 12 repeatable fixtures cover all 21 resident call
+  sites. Ordered exchanges catch selector and timer changes invisible in final results.
+- `check_reconstruction.py` tests all 16 shift counts at `0977` and runs the
+  overlays in sequence with shared XM. All changes are in memory.
 
 ## Repeat
 
@@ -146,6 +156,7 @@ python3 disasm.py
 python3 asm.py
 python3 check_overlays.py
 python3 check_diagnostics.py
+python3 check_reconstruction.py
 python3 diagnose_overlays.py check
 python3 references/mpss/check_references.py
 ```

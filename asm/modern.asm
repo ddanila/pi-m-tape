@@ -12,7 +12,7 @@
 ; ONE Rn           Rn := 1
 ; FUNC Ra,#0,Rb    Rb := Rb * Ra     FUNC Ra,#1,Rb  Rb := Rb / Ra   (signed fractions)
 ; .ORG gives the place in memory.bin, .PHASE the address where the code runs.
-; On the right: run address and code.
+; On the right: run address, code and inferred call-site notes (resident absent).
 
         .CPU   S5-12
         .PCREL 2
@@ -76,7 +76,7 @@ DOUT1           .EQU 0xFF78          ; digital output 1
         JMP    RES_NEXT                ; 0046  8100 1000
 OV14_SUB_004A:
         MOV    R1,R8                   ; 004A  8018
-        CALL   R2,RES_XM_LOAD          ; 004C  C120 10B8
+        CALL   R2,RES_XM_LOAD          ; 004C  C120 10B8  ; read XM[R8] for recorder
         MOV    RE,R1                   ; 0050  80E1
         CALL   RC,OV14_SUB_005E        ; 0052  C1C0 005E
         INC    R8                      ; 0056  0682
@@ -102,10 +102,10 @@ OV14_007C:
         MOV    RB,#0x00F4              ; 007C  81B0 00F4
         MOV    R1,RF                   ; 0080  801F
         MOV    R3,#0x00BB              ; 0082  8130 00BB
-        CALL   R2,RES_WRITE            ; 0086  C120 1090
+        CALL   R2,RES_WRITE            ; 0086  C120 1090  ; send RF to 00BB before timer setup
         MOV    (R4),R3                 ; 008A  9434
 OV14_008C:
-        MOV    @#TIMER_RESET,R3        ; 008C  9530 EFFE
+        MOV    @#TIMER_RESET,R3        ; 008C  9530 EFFE  ; reset timer, RB=00F4 for item or 00F0 for pause
         MOV    @#TIMER_C,R3            ; 0090  9530 EFE6
         ONE    R1                      ; 0094  061A
         MOV    @#TIMER_B,R1            ; 0096  9510 EFE4
@@ -150,21 +150,21 @@ OV1_0024:
         MOV    RA,#0xB1B5              ; 002E  81A0 B1B5
         SHR    R1,#8                   ; 0032  0418
         MOV    @#DOUT1,R1              ; 0034  9510 FF78
-        MOV    (R4),RA                 ; 0038  94A4
+        MOV    (R4),RA                 ; 0038  94A4  ; control word B1B5, low byte B5
         NOT    R1                      ; 003A  0614
 OV1_003C:
         INC    R1                      ; 003C  0612
         JMASK  7,OV1_003C              ; 003E  F7FC
         MOV    (R4),R1                 ; 0040  9414
         MOV    R3,#0xD900              ; 0042  8130 D900
-        CALL   R2,RES_READ             ; 0046  C120 106C
+        CALL   R2,RES_READ             ; 0046  C120 106C  ; read selected input D900
         SHR    RA,#8                   ; 004A  04A8
         MOV    (R4),RA                 ; 004C  94A4
         CLR    R5                      ; 004E  0658
         MOV    (R4),R5                 ; 0050  9454
-        RET    PC                      ; 0052  8000
+        RET    PC                      ; 0052  8000  ; PC already advanced: fall through, not a subroutine return
         MOV    R5,R7                   ; 0054  8057
-        CALL   R2,RES_XM_STORE         ; 0056  C120 10A4
+        CALL   R2,RES_XM_STORE         ; 0056  C120 10A4  ; save input at XM[R7]
         INC    R7                      ; 005A  0672
 OV1_005C:
         SHR    R9,#1                   ; 005C  0491
@@ -185,23 +185,23 @@ OV1_0066:
         AND    R5,#0x0080              ; 0022  5150 0080
         JZ     OV2_0054                ; 0026  E82C
         MOV    R3,#0x8901              ; 0028  8130 8901
-        CALL   R2,RES_READ             ; 002C  C120 106C
+        CALL   R2,RES_READ             ; 002C  C120 106C  ; read 8901, retain bits 13:12 in RB
         AND    R1,#0x3000              ; 0030  5110 3000
         MOV    RB,R1                   ; 0034  80B1
         CMP    RB,#0x1000              ; 0036  31B0 1000
         JZ     OV2_004E                ; 003A  E812
         MOV    RC,#0x0800              ; 003C  81C0 0800
         MOV    R1,R7                   ; 0040  8017
-        CALL   R2,RES_XM_LOAD          ; 0042  C120 10B8
+        CALL   R2,RES_XM_LOAD          ; 0042  C120 10B8  ; read XM[R7] on status mismatch
         MOV    R5,R7                   ; 0046  8057
         OR     R1,RC                   ; 0048  401C
-        CALL   R2,RES_XM_STORE         ; 004A  C120 10A4
+        CALL   R2,RES_XM_STORE         ; 004A  C120 10A4  ; write back with bit 11 set
 OV2_004E:
         JMP    RES_EXIT_STATUS         ; 004E  8100 1276
         .WORD  0x8000                  ; 0052  8000
 OV2_0054:
         MOV    R1,R7                   ; 0054  8017
-        CALL   R2,RES_XM_LOAD          ; 0056  C120 10B8
+        CALL   R2,RES_XM_LOAD          ; 0056  C120 10B8  ; read setting XM[R7]
         MOV    RA,R1                   ; 005A  80A1
         AND    R1,#0x03FF              ; 005C  5110 03FF
         AND    RA,#0x0800              ; 0060  51A0 0800
@@ -214,7 +214,7 @@ OV2_0072:
         SHL    R1,#10                  ; 0072  031A
 OV2_0074:
         MOV    R3,#0x00BA              ; 0074  8130 00BA
-        CALL   R2,RES_WRITE            ; 0078  C120 1090
+        CALL   R2,RES_WRITE            ; 0078  C120 1090  ; send setting to 00BA
         JMP    RES_NEXT                ; 007C  8100 1000
         .DEPHASE
 
@@ -227,13 +227,13 @@ OV2_0074:
         MOV    R9,#0x0018              ; 0024  8190 0018
 OV7_0028:
         MOV    R3,#0xE940              ; 0028  8130 E940
-        CALL   R2,RES_READ             ; 002C  C120 106C
-        MOV    (R9)+,R1                ; 0030  9119
+        CALL   R2,RES_READ             ; 002C  C120 106C  ; read E940 into R1, then save in RC or RD
+        MOV    (R9)+,R1                ; 0030  9119  ; byte addresses 0018, 001A alias RC, RD
         CMP    R9,#0x001C              ; 0032  3190 001C
         JZ     OV7_0046                ; 0036  E80E
         MOV    R3,#0xA904              ; 0038  8130 A904
-        CALL   R2,RES_COMMAND          ; 003C  C120 1042
-        CALL   R2,RES_WAIT             ; 0040  C120 1072
+        CALL   R2,RES_COMMAND          ; 003C  C120 1042  ; issue A904 between the two readings
+        CALL   R2,RES_WAIT             ; 0040  C120 1072  ; probable wait after A904
         SJMP   OV7_0028                ; 0044  FFE2
 OV7_0046:
         AND    RC,RC                   ; 0046  50CC
@@ -254,7 +254,7 @@ OV7_0062:
         SHR    R6,#8                   ; 0066  0468
         MOV    R1,RD                   ; 0068  801D
         MOV    R5,R6                   ; 006A  8056
-        CALL   R2,RES_XM_STORE         ; 006C  C120 10A4
+        CALL   R2,RES_XM_STORE         ; 006C  C120 10A4  ; store ratio or difference at XM[R5]
         JMP    RES_NEXT                ; 0070  8100 1000
 OV7_0074:
         SUB    RC,RD                   ; 0074  20CD
@@ -281,18 +281,18 @@ OV9_0030:
         CLR    RC                      ; 003A  06C8
         MOV    (R4),RC                 ; 003C  94C4
         MOV    R3,#0xE940              ; 003E  8130 E940
-        CALL   R2,RES_READ             ; 0042  C120 106C
+        CALL   R2,RES_READ             ; 0042  C120 106C  ; discard first E940 reading
         MOV    R3,#0xE940              ; 0046  8130 E940
-        CALL   R2,RES_READ             ; 004A  C120 106C
+        CALL   R2,RES_READ             ; 004A  C120 106C  ; keep second E940 reading
         AND    R1,R1                   ; 004E  5011
         JGE    OV9_0056                ; 0050  EA04
         ADD    R1,#0x7004              ; 0052  1110 7004
 OV9_0056:
         MOV    R5,R7                   ; 0056  8057
-        CALL   R2,RES_XM_STORE         ; 0058  C120 10A4
+        CALL   R2,RES_XM_STORE         ; 0058  C120 10A4  ; save converted sample at XM[R7]
         INC    R7                      ; 005C  0672
         DEC    RD                      ; 005E  06D1
-        JZ     OV9_0070                ; 0060  E80E
+        JZ     OV9_0070                ; 0060  E80E  ; last sample exits without waiting for EF7C high
 OV9_0062:
         MOV    R5,@#DIN3               ; 0062  8550 EF7C
         AND    R5,#0x0020              ; 0066  5150 0020
@@ -304,10 +304,10 @@ OV9_0070:
 OV9_0074:
         SHR    RB,#4                   ; 0074  04B4
         MOV    R1,RB                   ; 0076  801B
-        CALL   R2,RES_XM_LOAD          ; 0078  C120 10B8
+        CALL   R2,RES_XM_LOAD          ; 0078  C120 10B8  ; read XM[m] for comparison
         MOV    R8,R1                   ; 007C  8081
         MOV    R1,RD                   ; 007E  801D
-        CALL   R2,RES_XM_LOAD          ; 0080  C120 10B8
+        CALL   R2,RES_XM_LOAD          ; 0080  C120 10B8  ; read XM[n] for comparison
         SUB    R8,R1                   ; 0084  2081
         JGE    OV9_008A                ; 0086  EA02
         NEG    R8                      ; 0088  0686
@@ -316,7 +316,7 @@ OV9_008A:
         AND    R1,#0xF000              ; 008C  5110 F000
         SHR    R1,#12                  ; 0090  041C
         AND    R7,#0x0FFF              ; 0092  5170 0FFF
-        CALL   R2,RES_XM_LOAD          ; 0096  C120 10B8
+        CALL   R2,RES_XM_LOAD          ; 0096  C120 10B8  ; read limit selected by original R7 high nibble
         SUB    R8,R1                   ; 009A  2081
         JG     OV9_00A4                ; 009C  E206
         MOV    R1,#0x1000              ; 009E  8110 1000
@@ -325,7 +325,7 @@ OV9_00A4:
         MOV    R1,#0x2000              ; 00A4  8110 2000
 OV9_00A8:
         MOV    R5,R7                   ; 00A8  8057
-        CALL   R2,RES_XM_STORE         ; 00AA  C120 10A4
+        CALL   R2,RES_XM_STORE         ; 00AA  C120 10A4  ; store 1000 or 2000 at XM[R7] (masked)
         SJMP   OV9_0070                ; 00AE  FFC0
         .DEPHASE
 
@@ -339,12 +339,12 @@ OV9_00A8:
         SHR    RA,#4                   ; 0026  04A4
         MOV    R9,R7                   ; 0028  8097
         AND    R9,#0xF000              ; 002A  5190 F000
-        SHR    R9,#12                  ; 002E  049C
+        SHR    R9,#12                  ; 002E  049C  ; retouched row 472: extract count from high nibble
         AND    R7,#0x0FFF              ; 0030  5170 0FFF
         MOV    R8,R7                   ; 0034  8087
 OV13_0036:
         MOV    R1,RA                   ; 0036  801A
-        CALL   R2,RES_XM_LOAD          ; 0038  C120 10B8
+        CALL   R2,RES_XM_LOAD          ; 0038  C120 10B8  ; check XM[RA] for 2000, stop at first match
         INC    RA                      ; 003C  06A2
         CMP    R1,#0x2000              ; 003E  3110 2000
         JZ     OV13_004C               ; 0042  E808

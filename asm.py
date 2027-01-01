@@ -10,14 +10,8 @@ modern.asm uses the language of the "Elektronika S5 Assembly Language Handbook"
 import os
 import re
 
-mem = {}
-for line in open('memory.txt'):
-    a, ws = line.split(':')
-    for i, x in enumerate(ws.split()):
-        if x != '----':
-            mem[int(a, 16) + i] = int(x, 16)
-BLOCKS = {mem[0x800 + i]: (i // 2, mem[0x801 + i]) for i in range(0, 32, 2) if mem[0x800 + i]}
-RUN = 0x20
+from disasm import BLOCKS, RUN, annotation, mem
+
 ABOUT = {
     0x820: ('Запись результатов на регистратор (код BB), выдержки по таймеру EFE0-EFE6', 'Record results on a recorder (code BB), timed by the timer at EFE0-EFE6'),
     0x880: ('Опрос до пяти входов, выбор входа через FF78', 'Scan up to five inputs, selected through output FF78'),
@@ -229,7 +223,8 @@ def block(base, n, render):
         if is_modern and w == 0x8000 and mem[base + (addr - RUN) // 2 - 2] == 0x8100 and addr not in marks:
             name, ops = '.WORD', '0x8000'            # filler after a jump, never reached
         raw = '%04X %04X' % (w, nxt) if long_form(w) else '%04X' % w
-        lines.append('        %-6s %-*s ; %04X  %s' % (name, 23 if is_modern else 22, ops, addr, raw))
+        lines.append('        %-6s %-*s ; %04X  %s' % (name, 23 if is_modern else 22, ops, addr, raw)
+                     + (annotation(base + (addr - RUN) // 2, w, nxt) if is_modern else ''))
     return '\n'.join(lines) + '\n'
 
 
@@ -264,7 +259,7 @@ HEAD = {
 ; ONE Rn           Rn := 1
 ; FUNC Ra,#0,Rb    Rb := Rb * Ra     FUNC Ra,#1,Rb  Rb := Rb / Ra   (signed fractions)
 ; .ORG gives the place in memory.bin, .PHASE the address where the code runs.
-; On the right: run address and code.
+; On the right: run address, code and inferred call-site notes (resident absent).
 ''',
 }
 

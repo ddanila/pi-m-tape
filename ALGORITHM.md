@@ -25,9 +25,11 @@ resident/device stand-ins; its event indices are not physical bus cycles.
 
 ## Commands
 
-The main program takes commands of two words, R6 and R7. The last hex digit of
-R6 is the routine number; the other digits are parameters. The setup group holds
-`F801 0331`: routine 1, all five inputs, results at XM 0331. This is inferred.
+The routines take parameters in R6 and R7. The proposed dispatcher uses
+the low nibble of R6 as the slot number. Setup words `F801 0331` fit that
+interpretation exactly. The other 52 post-load pairs with codes 51 and 52
+would select empty slots. The missing program may handle other commands
+itself or build the registers indirectly. [Dispatch test and evidence](references/mpss/RECONSTRUCTION.md#what-51-and-52-can-tell-us).
 
 | Main program entry | Use |
 | --- | --- |
@@ -59,9 +61,14 @@ R6 is the routine number; the other digits are parameters. The setup group holds
 ```
 for bit = 15 down to 11, if R6[bit] = 1:
     output FF78 = high byte of NOT (1 << bit)
-    control = B5; delay; control = 0
+    control = B1B5; delay; control = 0
     XM[R7] = read(D900); R7 = R7 + 1          (control = B1, then 0, before the store)
 ```
+
+The store at 088C writes the full register B1B5. B5 is its low byte.
+The later shift extracts B1. Which bits the hardware uses is unknown.
+The apparent `RET PC` at 0899 copies the already advanced PC to itself and
+continues with the store sequence.
 
 **2, block 08B0: output a setting, or check the status**
 
@@ -69,7 +76,8 @@ for bit = 15 down to 11, if R6[bit] = 1:
 if R6[7] = 0:  v = XM[R7][9..0]
                if XM[R7][11] = 1:  v = v * 0400 if v < 0010, else 4000
                write(BA, v)
-else:          if read(8901) AND 3000 is not 1000:  XM[R7] = XM[R7] OR 0800
+else:          RB = read(8901) AND 3000
+               if RB != 1000:  XM[R7] = XM[R7] OR 0800
                leave through 1276
 ```
 
@@ -86,9 +94,14 @@ The ratio is 0 when b is not smaller than a in magnitude.
 
 ```
 n = R6[11..8]; m = R6[7..4]
-if m = 0:  n times: wait for bit 5 of EF7C to be 0; drop one reading;
-                    XM[R7] = fix(read(E940)); R7 = R7 + 1; wait for bit 5 to be 1
-else:      XM[R7[11..0]] = 1000 if |XM[m] - XM[n]| <= XM[R7[15..12]], else 2000
+if m = 0:
+    repeat:
+        wait for EF7C bit 5 = 0; control = 0; discard read(E940)
+        XM[R7] = fix(read(E940)); R7 = R7 + 1
+        n = n - 1; if n = 0: exit
+        wait for EF7C bit 5 = 1; control = 0
+else:
+    XM[R7[11..0]] = 1000 if |XM[m] - XM[n]| <= XM[R7[15..12]], else 2000
 ```
 
 **13, block 0970: find a failure**
@@ -108,6 +121,12 @@ record(w): send each nonzero group of three bits, w[2..0], w[5..3], w[8..6], as 
 
 Every item sent to BB is timed by the computer's own timer at EFE0-EFE6, reset
 through EFFE: 60 input pulses for an item, 240 for the pause.
+
+The recorder only gets bits 0–11. In particular, both verdicts 1000 and
+2000 would send just E000 if recorded directly. Any distinct indication
+would need another representation or another path. The sample, search and
+variable recorder loops test their counts after processing a word. The
+tests use nonzero counts, since zero can wrap to FFFF on the first decrement.
 
 Together: 1 and 14 read inputs and record them; 7 or 9 measure, 9 marks a result
 good (1000) or bad (2000), and 13 looks for a bad one.
@@ -139,6 +158,9 @@ Language Handbook" (0.17-draft, 2026).
   Leo's. 2400 random commands gave exactly the results described above, and all 220
   reachable instructions were executed. The main program and the devices are
   stand-ins, so this confirms the routines, not the roles of those.
+- We also check the ordered exchanges, RB on status exit, and R8 on search
+  exit. [Reconstruction tests](check_reconstruction.py) keep XM across calls
+  to test the input-to-recorder and measurement-to-verdict paths.
 - The conversion by 7004 is right for all 1024 magnitudes.
 - The last bit of a ratio with negative readings is not certain, because the
   manuals do not state the rounding.

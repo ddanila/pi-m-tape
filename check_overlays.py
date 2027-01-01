@@ -15,7 +15,19 @@ EXITS = (0x1000, 0x1276, 0x127E, 0x1282)
 signed = lambda v: v - 0x10000 if v & 0x8000 else v
 
 
-def run(slot, r6, r7, xm, readings, seen, *, trace=None, overrides=None, limit=400000):
+def exchange(kind, address=None, value=None, source=None, **_):
+    """Project emulator events onto the observable interface, excluding CPU RAM."""
+    if (kind in ('memory-read', 'memory-write') and source != 'ram') or kind in (
+            'xm-read', 'xm-write', 'device-read', 'device-write', 'device-command',
+            'device-wait', 'exit'):
+        event = dict(kind=kind, address=address)
+        if value is not None:
+            event['value'] = value
+        return event
+
+
+def run(slot, r6, r7, xm, readings, seen, *, trace=None, exchanges=None,
+        overrides=None, limit=400000, run_base=RUN):
     base, n = ENTRY[slot]
     overrides = {} if overrides is None else overrides
     if limit <= 0:
@@ -24,12 +36,18 @@ def run(slot, r6, r7, xm, readings, seen, *, trace=None, overrides=None, limit=4
            for address, value in overrides.items()):
         raise ValueError('overrides must be words inside the selected overlay')
     ram = [0] * 128
+    if run_base % 2 or run_base < 32 or run_base + 2 * n > len(ram) * 2:
+        raise ValueError('overlay must fit above the register file in word-aligned RAM')
     for i in range(n):
-        ram[RUN // 2 + i] = overrides.get(base + i, mem[base + i])
+        ram[run_base // 2 + i] = overrides.get(base + i, mem[base + i])
     log, readings, polls = [], iter(readings), [0]
     flag = 0                                        # 0 zero, 1 negative, 2 positive, 3 overflow
 
     def emit(kind, **fields):
+        if exchanges is not None:
+            event = exchange(kind, **fields)
+            if event is not None:
+                exchanges.append(event)
         if trace is not None:
             runtime_pc = ram[0]
             trace.append(dict(sequence=len(trace), kind=kind, slot=slot,
@@ -71,7 +89,7 @@ def run(slot, r6, r7, xm, readings, seen, *, trace=None, overrides=None, limit=4
             flag = 3
         return v
 
-    ram[4], ram[6], ram[7], ram[0] = CONTROL, r6, r7, RUN
+    ram[4], ram[6], ram[7], ram[0] = CONTROL, r6, r7, run_base
     for _ in range(limit):
         pc = ram[0]
         if pc >= 0x1000:
@@ -96,14 +114,16 @@ def run(slot, r6, r7, xm, readings, seen, *, trace=None, overrides=None, limit=4
             elif pc == 0x1042:
                 log.append(('command', ram[3]))
                 emit('device-command', address=ram[3], source='stand-in')
-            elif pc != 0x1072:
+            elif pc == 0x1072:
+                emit('device-wait', address=ram[3], source='stand-in')
+            else:
                 raise ValueError('call %04X' % pc)
             ram[0] = ram[2]
             emit('resident-return', address=pc, source='stand-in')
             continue
         seen.add((slot, pc))
         w = ram[pc // 2]
-        emit('instruction', tape_address=base + (pc - RUN) // 2, word=w)
+        emit('instruction', tape_address=base + (pc - run_base) // 2, word=w)
         ram[0] = pc + 2
         op, mod, a, b = w >> 12, w >> 8 & 15, w >> 4 & 15, w & 15
         if op >= 14:
@@ -178,55 +198,123 @@ def fix(v):
     return v + 0x7004 & 0xFFFF if v & 0x8000 else v
 
 
-def expected(slot, r6, r7, xm, rd):
-    """Exit address, writes to devices; changes xm. Description by Leo."""
+def expected(slot, r6, r7, xm, rd, *, exchanges=None):
+    """Model the order of exchanges independently of the instruction stream."""
     rd, out, leave = iter(rd), [], 0x1000
+
+    def send(kind, address, value=None):
+        if exchanges is not None:
+            event = dict(kind=kind, address=address)
+            if value is not None:
+                event['value'] = value
+            exchanges.append(event)
+
+    def read(device):
+        value = next(rd)
+        send('device-read', device, value)
+        return value
+
+    def write(device, value):
+        out.append(('write', device, value))
+        send('device-write', device, value)
+
+    def fetch(address):
+        value = xm.get(address, 0)
+        send('xm-read', address, value)
+        return value
+
+    def put(address, value):
+        xm[address] = value
+        send('xm-write', address, value)
+
+    def control(value):
+        send('memory-write', CONTROL, value)
+
+    def timer(low):
+        # The stand-in raises C on the third poll. No physical timing inferred.
+        for address, value in ((0xEFFE, 0xBB), (0xEFE6, 0xBB), (0xEFE4, 1),
+                               (0xEFE2, 15), (0xEFE0, low)):
+            send('memory-write', address, value)
+        for value in (0, 0, 1):
+            send('memory-read', 0xEFE6, value)
+        control(0)
+
+    def record(w):
+        for mask in (7, 0x38, 0x1C0, 0xE00):
+            last = mask == 0xE00
+            if last or w & mask:
+                write(0xBB, (0xE000 if last else 0xA000) | (w & mask))
+                control(0xBB)
+                timer(4)
+        timer(0)
+
     if slot == 1:
         for bit in range(15, 10, -1):
             if r6 >> bit & 1:
-                out.append((0xFF78, (~(1 << bit) & 0xFFFF) >> 8))
-                xm[r7] = next(rd)
+                selector = 0xFF ^ (1 << (bit - 8))
+                out.append((0xFF78, selector))
+                send('memory-write', 0xFF78, selector)
+                control(0xB1B5)
+                control(0)
+                value = read(0xD900)
+                control(0xB1)
+                control(0)
+                put(r7, value)
                 r7 = r7 + 1 & 0xFFFF
     elif slot == 2:
-        w = xm.get(r7, 0)
         if r6 & 0x80:
             leave = 0x1276
-            if next(rd) & 0x3000 != 0x1000:
-                xm[r7] = w | 0x800
+            if read(0x8901) & 0x3000 != 0x1000:
+                put(r7, fetch(r7) | 0x800)
         else:
+            w = fetch(r7)
             v = w & 0x3FF
             if w & 0x800:
                 v = v * 0x400 if v < 0x10 else 0x4000
-            out.append(('write', 0xBA, v))
+            write(0xBA, v)
     elif slot == 7:
-        a, b = fix(next(rd)), fix(next(rd))
+        a = fix(read(0xE940))
+        send('device-command', 0xA904)
+        send('device-wait', 0xA904)
+        b = fix(read(0xE940))
         if r6 & 0x10:
             r = a - b
         else:
             x, y = signed(a), signed(b)
             q = 0 if abs(y) >= abs(x) else abs(y) * 32768 // abs(x) * (1 if x * y >= 0 else -1)
             r = q * signed(r7) >> 15
-        xm[r6 >> 8 & 15] = r & 0xFFFF
+        put(r6 >> 8 & 15, r & 0xFFFF)
     elif slot == 9:
         n, m = r6 >> 8 & 15, r6 >> 4 & 15
         if m == 0:
-            for _ in range(n):
-                next(rd)
-                xm[r7] = fix(next(rd))
+            for i in range(n):
+                # Before each sample wait for low. Only re-arm between samples.
+                for level in (0x20, 0):
+                    send('memory-read', 0xEF7C, level)
+                control(0)
+                read(0xE940)
+                put(r7, fix(read(0xE940)))
                 r7 = r7 + 1 & 0xFFFF
+                if i + 1 < n:
+                    for level in (0, 0x20):
+                        send('memory-read', 0xEF7C, level)
+                    control(0)
         else:
-            d = abs(signed(xm.get(m, 0)) - signed(xm.get(n, 0)))
-            xm[r7 & 0xFFF] = 0x1000 if d <= signed(xm.get(r7 >> 12, 0)) else 0x2000
+            d = abs(signed(fetch(m)) - signed(fetch(n)))
+            put(r7 & 0xFFF, 0x1000 if d <= signed(fetch(r7 >> 12)) else 0x2000)
     elif slot == 13:
         a = r6 >> 4 & 0xFF
-        bad = any(xm.get(a + i, 0) == 0x2000 for i in range(r7 >> 12))
+        bad = any(fetch(a + i) == 0x2000 for i in range(r7 >> 12))
         leave = 0x1282 if bad else 0x127E
+    elif slot == 14:
+        record(1 << (r7 & 15))
+        for address in range(0x331, 0x346):
+            record(fetch(address))
+        for i in range(r6 >> 8):
+            record(fetch((r7 >> 4) + i))
     else:
-        words = [1 << (r7 & 15)] + [xm.get(0x331 + i, 0) for i in range(21)]
-        words += [xm.get((r7 >> 4) + i, 0) for i in range(r6 >> 8)]
-        for w in words:
-            out += [('write', 0xBB, 0xA000 | w & g) for g in (7, 0x38, 0x1C0) if w & g]
-            out.append(('write', 0xBB, 0xE000 | w & 0xE00))
+        raise ValueError('unknown overlay')
+    send('exit', leave)
     return leave, out
 
 
@@ -260,11 +348,17 @@ def main():
             rd = [rnd.choice((0, 0x8000)) | rnd.randrange(1024) << 2 for _ in range(40)]
             if slot == 2:
                 rd = [rnd.randrange(65536) for _ in rd]
+            predicted, observed = [], []
             want = dict(xm)
-            leave, out = expected(slot, r6, r7, want, rd)
-            pc, ram, log = run(slot, r6, r7, xm, rd, seen)
+            leave, out = expected(slot, r6, r7, want, rd, exchanges=predicted)
+            pc, ram, log = run(slot, r6, r7, xm, rd, seen, exchanges=observed)
             got = [e for e in log if e[0] in ('write', 0xFF78)]
             assert (pc, got, xm) == (leave, out, want), 'entry %d R6=%04X R7=%04X' % (slot, r6, r7)
+            assert predicted == observed, (slot, r6, r7)
+            if pc == 0x1276:
+                assert ram[11] == rd[0] & 0x3000
+            if slot == 13:
+                assert ram[8] == r7 & 0xFFF
             runs += 1
     # negative readings: ones' complement in, two's complement out
     assert all(signed(fix(0x8000 | (1023 - m) << 2)) == -4 * m for m in range(1024))

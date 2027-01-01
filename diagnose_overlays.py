@@ -6,11 +6,15 @@ import hashlib
 import json
 from pathlib import Path
 
-from check_overlays import ENTRY, expected, run
+from check_overlays import ENTRY, exchange, expected, mem, run
+from export import load_blocks
 
 
 ROOT = Path(__file__).resolve().parent
 CASES = ROOT / 'diagnostic_cases.json'
+WORDS, ROWS = load_blocks()
+if WORDS != mem:
+    raise ValueError('memory.txt differs from punched rows')
 
 
 def load_cases():
@@ -30,14 +34,25 @@ def execute(case, overrides=None, traced=True):
     initial = {int(address, 16): int(value, 16) for address, value in case['xm'].items()}
     readings = [int(value, 16) for value in case['readings']]
     r6, r7 = int(case['r6'], 16), int(case['r7'], 16)
+    predicted, observed = [], []
     wanted = dict(initial)
-    want_exit, want_outputs = expected(case['slot'], r6, r7, wanted, readings)
+    want_exit, want_outputs = expected(case['slot'], r6, r7, wanted, readings, exchanges=predicted)
     memory, seen = dict(initial), set()
     trace = [] if traced else None
     exit_pc, registers, log = run(case['slot'], r6, r7, memory, readings, seen,
-                                 trace=trace, overrides=overrides, limit=100000)
+                                 trace=trace, exchanges=observed, overrides=overrides, limit=100000)
+    if trace is not None:
+        for event in trace:
+            if event['kind'] == 'instruction':
+                event['film_row'] = ROWS.get(event['tape_address'])
     outputs = [event for event in log if event[0] in ('write', 0xFF78)]
+    difference = first_difference(predicted, observed)
+    if trace is not None and difference and difference['candidate'] is not None:
+        difference['origin'] = exchange_sites(trace)[difference['index']]
     return {
+        'matches_exchange_model': difference is None,
+        'first_exchange_difference': difference,
+        'exchange_count': len(observed),
         'name': case['name'], 'slot': case['slot'],
         'matches_semantic_oracle': (exit_pc, outputs, memory) == (want_exit, want_outputs, wanted),
         'exit': exit_pc, 'expected_exit': want_exit, 'registers': registers[:16],
@@ -56,25 +71,36 @@ def first_difference(reference, candidate):
 
 
 def external_trace(trace):
-    kinds = {'xm-read', 'xm-write', 'memory-write', 'device-read', 'device-write',
-             'device-command', 'exit'}
-    return [{key: event[key] for key in ('kind', 'address', 'value') if key in event}
-            for event in trace if event['kind'] in kinds]
+    return [item for event in trace if (item := exchange(**event)) is not None]
+
+
+def exchange_sites(trace):
+    """Attribute a stand-in event to the caller, not to the absent ROM."""
+    sites = []
+    for event in trace:
+        if event['kind'] == 'instruction':
+            site = {key: event[key] for key in ('tape_address', 'film_row', 'pc', 'word')}
+        elif exchange(**event) is not None:
+            sites.append(site)
+    return sites
 
 
 def compare(case, overrides):
     reference = execute(case)
-    if not reference['matches_semantic_oracle']:
-        raise ValueError(f"baseline fails semantic oracle: {case['name']}")
+    if not (reference['matches_semantic_oracle'] and reference['matches_exchange_model']):
+        raise ValueError(f"baseline fails reference model: {case['name']}")
     candidate = execute(case, overrides)
     return {
         'case': case['name'],
+        'patch_rows': {f'{address:04X}': ROWS[address] for address in overrides},
         'patches': {f'{address:04X}': f'{value:04X}' for address, value in sorted(overrides.items())},
         'first_trace_difference': first_difference(reference['trace'], candidate['trace']),
         'first_external_difference': first_difference(external_trace(reference['trace']),
                                                      external_trace(candidate['trace'])),
         'reference_matches_semantic_oracle': reference['matches_semantic_oracle'],
         'candidate_matches_semantic_oracle': candidate['matches_semantic_oracle'],
+        'candidate_matches_exchange_model': candidate['matches_exchange_model'],
+        'first_exchange_difference': candidate['first_exchange_difference'],
         'reference_exit': reference['exit'], 'candidate_exit': candidate['exit'],
     }
 
@@ -92,8 +118,9 @@ def parse_patches(values):
 
 def envelope(result):
     return {
-        'schema': 1,
+        'schema': 2,
         'scope': 'logical events, not hardware bus cycles; resident ROM and devices are stand-ins',
+        'holes_sha256': hashlib.sha256((ROOT / 'holes.txt').read_bytes()).hexdigest(),
         'memory_sha256': hashlib.sha256((ROOT / 'memory.txt').read_bytes()).hexdigest(),
         'cases_sha256': hashlib.sha256(CASES.read_bytes()).hexdigest(),
         'emulator_sha256': hashlib.sha256((ROOT / 'check_overlays.py').read_bytes()).hexdigest(),
@@ -120,11 +147,12 @@ def main():
         for case in cases:
             execution = execute(case, traced=False)
             result.append({key: execution[key] for key in
-                           ('name', 'matches_semantic_oracle', 'exit', 'instructions_seen')})
-        status = int(not all(item['matches_semantic_oracle'] for item in result))
+                           ('name', 'matches_semantic_oracle', 'matches_exchange_model',
+                            'first_exchange_difference', 'exchange_count', 'exit', 'instructions_seen')})
+        status = int(not all(item['matches_semantic_oracle'] and item['matches_exchange_model'] for item in result))
     elif args.action == 'trace':
         result = execute(cases[0])
-        status = int(not result['matches_semantic_oracle'])
+        status = int(not (result['matches_semantic_oracle'] and result['matches_exchange_model']))
     else:
         result = compare(cases[0], parse_patches(args.patch))
         status = int(result['first_trace_difference'] is not None)

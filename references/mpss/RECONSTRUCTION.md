@@ -22,6 +22,82 @@ systems concern **С5-21М**. Sharing the С5 family name is not an ABI match.
 | 1987, p.16 | Diagnose the first differing exchange, then work backward through dependencies | Added first-divergence reports for repeatable logical overlay traces | Logical event indices are **not** hardware cycles; no gate/pin localization is claimed |
 | 1987, p.17 | Operator-directed repeat/stop/register inspection supplements automatic diagnosis | Added named repeatable fixtures, register snapshots and in-memory word overrides | The article's operator language is not reconstructed or confused with PI-M's step format |
 
+## Where the overlays run
+
+The [1984 article, p.50](1984-2-s5-resident/scans.pdf#page=2) distinguishes
+relocation of program text from placement of working storage. This suggests
+a test for PI-M. Move the code, keep the register file, XM, device addresses
+and resident entries fixed, and compare the exchanges with the independent
+algorithm in [check_overlays.py](../../check_overlays.py).
+
+In the 128-word model, the first 32 bytes hold registers and the largest
+overlay occupies 180 bytes. This leaves 23 possible even common bases,
+0020 through 004C inclusive. Five overlays pass their fixtures unchanged
+at every base. Overlay 14 has four absolute local call operands:
+
+| Operand XM word | Film row | Target byte address | Saved return | Use |
+| --- | ---: | --- | --- | --- |
+| 0826 | 123 | 005E | RC | Record the initial marker |
+| 082C | 129 | 004A | RA | Walk the fixed XM range |
+| 0832 | 135 | 004A | RA | Walk the variable range |
+| 083A | 143 | 005E | RC | Record the current XM word |
+
+Only 11 bases place both targets on instruction boundaries. Of these,
+**only 0020** matches the unmodified recorder fixture within 10,000 emulator
+steps. At that base the relative loop branch at 083D also lands at 004A.
+Adding the change in base to just those four operands restores the expected
+behavior at all 23 placements. This constrains the recorder's execution
+address if loaded verbatim. It does not show that the absent loader performed
+relocation, or that the other five routines had to start at the same address.
+
+## What 51 and 52 can tell us
+
+The setup and test records reuse the octal prefixes of the load words.
+[check_reconstruction.py](../../check_reconstruction.py) pairs each 51
+with the next 52 in the same group, without assuming that either prefix
+means “execute”. Counts and slot numbers below are decimal.
+
+| Words | Occurrences | Low nibble as slot | Table at 0800 |
+| --- | ---: | ---: | --- |
+| F801 0331 | 1 | 1 | 0880 |
+| 014B 0000 | 1 | 11 | empty |
+| 0DAC 0000 | 1 | 12 | empty |
+| 0000 0000 | 1 | 0 | empty |
+| 400A 0000 | 3 | 10 | empty |
+| 001A 0000 | 8 | 10 | empty |
+| 0143 0000 | 24 | 3 | empty |
+| 0343 0000 | 14 | 3 | empty |
+
+Of 53 pairs, 31 have no intervening punched record. The other 22 enclose
+code 20 alone (11), codes 40/04/10/20 (7), or codes 14/21 (4). A reader
+requiring adjacent records would miss these. All 49 pairs in the numbered
+steps have a zero second word and select slot 3 or 10. A future host dump
+should be checked for how it handles these two slots and whether it buffers
+intervening records. The tape cannot distinguish resident commands from
+other uses of the same prefixes.
+
+### Testing connections through XM
+
+The following experiments reset CPU state between overlays and retain XM.
+Only the setup pair is taken from the film. The host sequence, readings
+and other commands are test inputs.
+
+- Rows 515–516 supply F801 0331. Overlay 1 selects inputs with FF78 values
+  7F, BF, DF, EF, F7 and fills 0331–0335. These are exactly the first five
+  of the 21 fixed cells that overlay 14 reads. Decoding the BB writes
+  recovers their low 12 bits. Distinct test values at 0345 and 0346 check
+  the boundary between the fixed and optional ranges.
+- Overlay 2 sets bit 11 on a status mismatch. This is also the bit that
+  selects scaling on output. Starting with XM[0010] = 0003, a status check
+  followed by output from the same cell sends 0003 for status 1000 and
+  0C00 for the other three masked statuses. Whether the host actually
+  reuses that cell is unknown.
+- Overlay 7 subtracts 0080 from 0100. Overlay 9 compares the result with
+  0040. A limit of 0040 gives mark 1000 and overlay 13 exits at 127E.
+  Reducing the limit to 003F gives 2000 and exit 1282. Sending either raw
+  mark through overlay 14 produces the same E000. The pass/fail distinction
+  survives in XM and the exit address, but cannot be read from that BB item.
+
 ## Resident-call comparison
 
 The tape evidence and existing interpretation are in [ALGORITHM.md](../../ALGORITHM.md).
@@ -39,7 +115,38 @@ relocatable software has no unique address signature. In particular, do not
 rename the missing host “АСВВ21” or replace the current stand-ins with guessed
 С5-21М conventions. XM's physical implementation remains unknown.
 
-## Concrete diagnostic adoption
+## Checking the first wrong exchange
+
+The [1987 article, pp.15–17](1987-2-s5-diagnostics/scans.pdf#page=2)
+compares expected and observed address/data pairs, then works back toward the
+cause. Here the reference algorithm predicts ordered XM accesses, device
+selectors, commands, the probable wait, control writes, timer programming,
+polls and exits. Poll counts come from the deterministic stand-ins. Register
+aliases such as the two writes to RC and RD are internal RAM events.
+
+All 21 resident call sites are annotated in [listing.txt](../../listing.txt)
+and [modern.asm](../../asm/modern.asm). The fixtures exercise every site
+and check that R2 points just past its two-word call. Register dependencies
+also restrict a future replacement for the stand-ins. For example, after
+the read at 0893, overlay 1 shifts RA to get B1. After the write at 0853,
+overlay 14 immediately uses R3 at the control cell and for the timer.
+The inferred behavior requires these values to be available on return.
+
+A selector experiment illustrates why final results alone are insufficient:
+
+```sh
+python3 diagnose_overlays.py compare --case ratio --patch 08F5=E941
+```
+
+This comparison exits 1. Changing the operand at film row 274 selects E941
+instead of E940. Both runs receive the same synthetic reading and calculate
+the same ratio. The first wrong exchange is the read called from 08F6
+(row 275, runtime PC 002C). Schema 2 reports the changed word's row in
+`patch_rows` and the issuing instruction in `first_exchange_difference.origin`.
+The two may differ. JSON numeric fields are decimal. The regression tests
+also vary A904, the recorder timer and the B1B5 control word.
+
+## Running the diagnostics
 
 [diagnose_overlays.py](../../diagnose_overlays.py) instruments the existing
 emulator rather than introducing a second unverified CPU implementation.
@@ -59,6 +166,7 @@ From the repository root:
 ```sh
 python3 check_overlays.py
 python3 check_diagnostics.py
+python3 check_reconstruction.py
 python3 diagnose_overlays.py check
 python3 diagnose_overlays.py trace --case failure-outside-window --output /tmp/pi-m-trace.json
 python3 diagnose_overlays.py compare --case failure-outside-window --patch 0977=049B --output /tmp/pi-m-difference.json
@@ -74,6 +182,12 @@ overlay; the source tape files remain unchanged.
 The recorded word at tape address `0977` is `049C` (`R9 >>= 12`) at runtime
 byte PC `002E`. The scan retouching is an existing uncertainty, not a discovery
 from either magazine article.
+
+The reconstruction test varies the low nibble of 049C over all 16 possible
+shift counts. It puts a failure immediately beyond the intended search
+window and checks the actual XM read addresses as well as the exit. Only
+a shift of 12 extracts the intended count for every nonzero high nibble
+of R7. This assumes the window interpretation and the other 12 opcode bits.
 
 The synthetic `failure-outside-window` fixture puts three passing marks inside
 the requested interval and a failing mark immediately beyond it. With `049C`,

@@ -1,239 +1,240 @@
 ; Электроника С5 code from the PI-M tape.
-; Columns: run address (bytes), load address (words), code, manual mnemonic, meaning.
+; Columns: run address (bytes), load address (words), first film row (decimal), code, manual mnemonic, meaning.
 ; > marks a jump or call target. PC = register 0. Values and register numbers are hex.
+; Trailing notes give the inferred role at each call site. The resident code is absent.
 ; Outside addresses used: 1000, 1042, 106C, 1072, 1090, 10A4, 10B8, 1276, 127E, 1282
 
 ; ---- block 0820, table entry 14, 90 words ----
-  0020  0820  06EA       РОР  RE = 0; RE += 1
-  0022  0821  8087       ВБ   R8 = R7
-  0024  0822  5180 000F  УЛ   R8 = R8 & #000F
-  0028  0824  B0E8       ЛЛ   RE = RE << R8
-  002A  0825  C1C0 005E  ПП   call 005E, return address in RC
-  002E  0827  8180 0331  ВБ   R8 = #0331
-  0032  0829  8190 0015  ВБ   R9 = #0015
-  0036  082B  C1A0 004A  ПП   call 004A, return address in RA
-  003A  082D  8087       ВБ   R8 = R7
-  003C  082E  0484       ЛПН  R8 >>= 4
-  003E  082F  8096       ВБ   R9 = R6
-  0040  0830  0498       ЛПН  R9 >>= 8
-  0042  0831  C1A0 004A  ПП   call 004A, return address in RA
-  0046  0833  8100 1000  ВБ   goto 1000
-> 004A  0835  8018       ВБ   R1 = R8
-  004C  0836  C120 10B8  ПП   call 10B8, return address in R2
-  0050  0838  80E1       ВБ   RE = R1
-  0052  0839  C1C0 005E  ПП   call 005E, return address in RC
-  0056  083B  0682       РОР  R8 += 1
-  0058  083C  0691       РОР  R9 -= 1
-  005A  083D  F7EE       ПН   goto 004A if not zero
-  005C  083E  800A       ВБ   goto RA
-> 005E  083F  81D0 0007  ВБ   RD = #0007
-> 0062  0841  80FE       ВБ   RF = RE
-  0064  0842  31D0 0E00  СР   compare RD with #0E00
-  0068  0844  E85E       ПВ   goto 00C8 if zero
-  006A  0845  31D0 7000  СР   compare RD with #7000
-  006E  0847  E84E       ПВ   goto 00BE if zero
-  0070  0848  50FD       УЛ   RF = RF & RD
-  0072  0849  E704       ПВ   goto 0078 if not zero
-> 0074  084A  03D3       ЛЛН  RD <<= 3
-  0076  084B  FFEA       ПН   goto 0062 
-> 0078  084C  41F0 A000  СЛ   RF = RF | #A000
-> 007C  084E  81B0 00F4  ВБ   RB = #00F4
-  0080  0850  801F       ВБ   R1 = RF
-  0082  0851  8130 00BB  ВБ   R3 = #00BB
-  0086  0853  C120 1090  ПП   call 1090, return address in R2
-  008A  0855  9434       ГР   [R4] = R3
-> 008C  0856  9530 EFFE  ГР   [EFFE] = R3
-  0090  0858  9530 EFE6  ГР   [EFE6] = R3
-  0094  085A  061A       РОР  R1 = 0; R1 += 1
-  0096  085B  9510 EFE4  ГР   [EFE4] = R1
-  009A  085D  801B       ВБ   R1 = RB
-  009C  085E  0414       ЛПН  R1 >>= 4
-  009E  085F  9510 EFE2  ГР   [EFE2] = R1
-  00A2  0861  51B0 000F  УЛ   RB = RB & #000F
-  00A6  0863  95B0 EFE0  ГР   [EFE0] = RB
-> 00AA  0865  8510 EFE6  ВБ   R1 = [EFE6]
-  00AE  0867  5011       УЛ   R1 = R1 & R1
-  00B0  0868  F8F8       ПН   goto 00AA if zero
-  00B2  0869  0658       РОР  R5 = 0
-  00B4  086A  9454       ГР   [R4] = R5
-  00B6  086B  31D0 7000  СР   compare RD with #7000
-  00BA  086D  E816       ПВ   goto 00D2 if zero
-  00BC  086E  FFB6       ПН   goto 0074 
-> 00BE  086F  81F0 DFFF  ВБ   RF = #DFFF
-  00C2  0871  81B0 00F0  ВБ   RB = #00F0
-  00C6  0873  FFC4       ПН   goto 008C 
-> 00C8  0874  51F0 0E00  УЛ   RF = RF & #0E00
-  00CC  0876  41F0 E000  СЛ   RF = RF | #E000
-  00D0  0878  FFAA       ПН   goto 007C 
-> 00D2  0879  800C       ВБ   goto RC
+  0020  0820  0117  06EA       РОР  RE = 0; RE += 1
+  0022  0821  0118  8087       ВБ   R8 = R7
+  0024  0822  0119  5180 000F  УЛ   R8 = R8 & #000F
+  0028  0824  0121  B0E8       ЛЛ   RE = RE << R8
+  002A  0825  0122  C1C0 005E  ПП   call 005E, return address in RC
+  002E  0827  0124  8180 0331  ВБ   R8 = #0331
+  0032  0829  0126  8190 0015  ВБ   R9 = #0015
+  0036  082B  0128  C1A0 004A  ПП   call 004A, return address in RA
+  003A  082D  0130  8087       ВБ   R8 = R7
+  003C  082E  0131  0484       ЛПН  R8 >>= 4
+  003E  082F  0132  8096       ВБ   R9 = R6
+  0040  0830  0133  0498       ЛПН  R9 >>= 8
+  0042  0831  0134  C1A0 004A  ПП   call 004A, return address in RA
+  0046  0833  0136  8100 1000  ВБ   goto 1000
+> 004A  0835  0138  8018       ВБ   R1 = R8
+  004C  0836  0139  C120 10B8  ПП   call 10B8, return address in R2  ; read XM[R8] for recorder
+  0050  0838  0141  80E1       ВБ   RE = R1
+  0052  0839  0142  C1C0 005E  ПП   call 005E, return address in RC
+  0056  083B  0144  0682       РОР  R8 += 1
+  0058  083C  0145  0691       РОР  R9 -= 1
+  005A  083D  0146  F7EE       ПН   goto 004A if not zero
+  005C  083E  0147  800A       ВБ   goto RA
+> 005E  083F  0148  81D0 0007  ВБ   RD = #0007
+> 0062  0841  0150  80FE       ВБ   RF = RE
+  0064  0842  0151  31D0 0E00  СР   compare RD with #0E00
+  0068  0844  0153  E85E       ПВ   goto 00C8 if zero
+  006A  0845  0154  31D0 7000  СР   compare RD with #7000
+  006E  0847  0156  E84E       ПВ   goto 00BE if zero
+  0070  0848  0157  50FD       УЛ   RF = RF & RD
+  0072  0849  0158  E704       ПВ   goto 0078 if not zero
+> 0074  084A  0159  03D3       ЛЛН  RD <<= 3
+  0076  084B  0160  FFEA       ПН   goto 0062
+> 0078  084C  0161  41F0 A000  СЛ   RF = RF | #A000
+> 007C  084E  0163  81B0 00F4  ВБ   RB = #00F4
+  0080  0850  0165  801F       ВБ   R1 = RF
+  0082  0851  0166  8130 00BB  ВБ   R3 = #00BB
+  0086  0853  0168  C120 1090  ПП   call 1090, return address in R2  ; send RF to 00BB before timer setup
+  008A  0855  0170  9434       ГР   [R4] = R3
+> 008C  0856  0171  9530 EFFE  ГР   [EFFE] = R3  ; reset timer, RB=00F4 for item or 00F0 for pause
+  0090  0858  0173  9530 EFE6  ГР   [EFE6] = R3
+  0094  085A  0175  061A       РОР  R1 = 0; R1 += 1
+  0096  085B  0176  9510 EFE4  ГР   [EFE4] = R1
+  009A  085D  0178  801B       ВБ   R1 = RB
+  009C  085E  0179  0414       ЛПН  R1 >>= 4
+  009E  085F  0180  9510 EFE2  ГР   [EFE2] = R1
+  00A2  0861  0182  51B0 000F  УЛ   RB = RB & #000F
+  00A6  0863  0184  95B0 EFE0  ГР   [EFE0] = RB
+> 00AA  0865  0186  8510 EFE6  ВБ   R1 = [EFE6]
+  00AE  0867  0188  5011       УЛ   R1 = R1 & R1
+  00B0  0868  0189  F8F8       ПН   goto 00AA if zero
+  00B2  0869  0190  0658       РОР  R5 = 0
+  00B4  086A  0191  9454       ГР   [R4] = R5
+  00B6  086B  0192  31D0 7000  СР   compare RD with #7000
+  00BA  086D  0194  E816       ПВ   goto 00D2 if zero
+  00BC  086E  0195  FFB6       ПН   goto 0074
+> 00BE  086F  0196  81F0 DFFF  ВБ   RF = #DFFF
+  00C2  0871  0198  81B0 00F0  ВБ   RB = #00F0
+  00C6  0873  0200  FFC4       ПН   goto 008C
+> 00C8  0874  0201  51F0 0E00  УЛ   RF = RF & #0E00
+  00CC  0876  0203  41F0 E000  СЛ   RF = RF | #E000
+  00D0  0878  0205  FFAA       ПН   goto 007C
+> 00D2  0879  0206  800C       ВБ   goto RC
 
 ; ---- block 0880, table entry 1, 38 words ----
-  0020  0880  8190 8000  ВБ   R9 = #8000
-> 0024  0882  8086       ВБ   R8 = R6
-  0026  0883  8019       ВБ   R1 = R9
-  0028  0884  5018       УЛ   R1 = R1 & R8
-  002A  0885  E830       ПВ   goto 005C if zero
-  002C  0886  0614       РОР  R1 = ~R1
-  002E  0887  81A0 B1B5  ВБ   RA = #B1B5
-  0032  0889  0418       ЛПН  R1 >>= 8
-  0034  088A  9510 FF78  ГР   [FF78] = R1
-  0038  088C  94A4       ГР   [R4] = RA
-  003A  088D  0614       РОР  R1 = ~R1
-> 003C  088E  0612       РОР  R1 += 1
-  003E  088F  F7FC       ПН   goto 003C if not zero
-  0040  0890  9414       ГР   [R4] = R1
-  0042  0891  8130 D900  ВБ   R3 = #D900
-  0046  0893  C120 106C  ПП   call 106C, return address in R2
-  004A  0895  04A8       ЛПН  RA >>= 8
-  004C  0896  94A4       ГР   [R4] = RA
-  004E  0897  0658       РОР  R5 = 0
-  0050  0898  9454       ГР   [R4] = R5
-  0052  0899  8000       ВБ   goto PC
-  0054  089A  8057       ВБ   R5 = R7
-  0056  089B  C120 10A4  ПП   call 10A4, return address in R2
-  005A  089D  0672       РОР  R7 += 1
-> 005C  089E  0491       ЛПН  R9 >>= 1
-  005E  089F  3190 0400  СР   compare R9 with #0400
-  0062  08A1  E802       ПВ   goto 0066 if zero
-  0064  08A2  FFBE       ПН   goto 0024 
-> 0066  08A3  8100 1000  ВБ   goto 1000
-  006A  08A5  0000       -    zero word
+  0020  0880  0221  8190 8000  ВБ   R9 = #8000
+> 0024  0882  0223  8086       ВБ   R8 = R6
+  0026  0883  0224  8019       ВБ   R1 = R9
+  0028  0884  0225  5018       УЛ   R1 = R1 & R8
+  002A  0885  0226  E830       ПВ   goto 005C if zero
+  002C  0886  0227  0614       РОР  R1 = ~R1
+  002E  0887  0228  81A0 B1B5  ВБ   RA = #B1B5
+  0032  0889  0230  0418       ЛПН  R1 >>= 8
+  0034  088A  0231  9510 FF78  ГР   [FF78] = R1
+  0038  088C  0233  94A4       ГР   [R4] = RA  ; control word B1B5, low byte B5
+  003A  088D  0234  0614       РОР  R1 = ~R1
+> 003C  088E  0235  0612       РОР  R1 += 1
+  003E  088F  0236  F7FC       ПН   goto 003C if not zero
+  0040  0890  0237  9414       ГР   [R4] = R1
+  0042  0891  0238  8130 D900  ВБ   R3 = #D900
+  0046  0893  0240  C120 106C  ПП   call 106C, return address in R2  ; read selected input D900
+  004A  0895  0242  04A8       ЛПН  RA >>= 8
+  004C  0896  0243  94A4       ГР   [R4] = RA
+  004E  0897  0244  0658       РОР  R5 = 0
+  0050  0898  0245  9454       ГР   [R4] = R5
+  0052  0899  0246  8000       ВБ   goto PC  ; PC already advanced: fall through, not a subroutine return
+  0054  089A  0247  8057       ВБ   R5 = R7
+  0056  089B  0248  C120 10A4  ПП   call 10A4, return address in R2  ; save input at XM[R7]
+  005A  089D  0250  0672       РОР  R7 += 1
+> 005C  089E  0251  0491       ЛПН  R9 >>= 1
+  005E  089F  0252  3190 0400  СР   compare R9 with #0400
+  0062  08A1  0254  E802       ПВ   goto 0066 if zero
+  0064  08A2  0255  FFBE       ПН   goto 0024
+> 0066  08A3  0256  8100 1000  ВБ   goto 1000
+  006A  08A5  0258  0000       -    zero word
 
 ; ---- block 08B0, table entry 2, 48 words ----
-  0020  08B0  8056       ВБ   R5 = R6
-  0022  08B1  5150 0080  УЛ   R5 = R5 & #0080
-  0026  08B3  E82C       ПВ   goto 0054 if zero
-  0028  08B4  8130 8901  ВБ   R3 = #8901
-  002C  08B6  C120 106C  ПП   call 106C, return address in R2
-  0030  08B8  5110 3000  УЛ   R1 = R1 & #3000
-  0034  08BA  80B1       ВБ   RB = R1
-  0036  08BB  31B0 1000  СР   compare RB with #1000
-  003A  08BD  E812       ПВ   goto 004E if zero
-  003C  08BE  81C0 0800  ВБ   RC = #0800
-  0040  08C0  8017       ВБ   R1 = R7
-  0042  08C1  C120 10B8  ПП   call 10B8, return address in R2
-  0046  08C3  8057       ВБ   R5 = R7
-  0048  08C4  401C       СЛ   R1 = R1 | RC
-  004A  08C5  C120 10A4  ПП   call 10A4, return address in R2
-> 004E  08C7  8100 1276  ВБ   goto 1276
-  0052  08C9  8000       ВБ   goto PC
-> 0054  08CA  8017       ВБ   R1 = R7
-  0056  08CB  C120 10B8  ПП   call 10B8, return address in R2
-  005A  08CD  80A1       ВБ   RA = R1
-  005C  08CE  5110 03FF  УЛ   R1 = R1 & #03FF
-  0060  08D0  51A0 0800  УЛ   RA = RA & #0800
-  0064  08D2  E80E       ПВ   goto 0074 if zero
-  0066  08D3  3110 0010  СР   compare R1 with #0010
-  006A  08D5  E406       ПВ   goto 0072 if negative
-  006C  08D6  8110 4000  ВБ   R1 = #4000
-  0070  08D8  EF02       ПВ   goto 0074 
-> 0072  08D9  031A       ЛЛН  R1 <<= 10
-> 0074  08DA  8130 00BA  ВБ   R3 = #00BA
-  0078  08DC  C120 1090  ПП   call 1090, return address in R2
-  007C  08DE  8100 1000  ВБ   goto 1000
+  0020  08B0  0325  8056       ВБ   R5 = R6
+  0022  08B1  0326  5150 0080  УЛ   R5 = R5 & #0080
+  0026  08B3  0328  E82C       ПВ   goto 0054 if zero
+  0028  08B4  0329  8130 8901  ВБ   R3 = #8901
+  002C  08B6  0331  C120 106C  ПП   call 106C, return address in R2  ; read 8901, retain bits 13:12 in RB
+  0030  08B8  0333  5110 3000  УЛ   R1 = R1 & #3000
+  0034  08BA  0335  80B1       ВБ   RB = R1
+  0036  08BB  0336  31B0 1000  СР   compare RB with #1000
+  003A  08BD  0338  E812       ПВ   goto 004E if zero
+  003C  08BE  0339  81C0 0800  ВБ   RC = #0800
+  0040  08C0  0341  8017       ВБ   R1 = R7
+  0042  08C1  0342  C120 10B8  ПП   call 10B8, return address in R2  ; read XM[R7] on status mismatch
+  0046  08C3  0344  8057       ВБ   R5 = R7
+  0048  08C4  0345  401C       СЛ   R1 = R1 | RC
+  004A  08C5  0346  C120 10A4  ПП   call 10A4, return address in R2  ; write back with bit 11 set
+> 004E  08C7  0348  8100 1276  ВБ   goto 1276
+  0052  08C9  0350  8000       ВБ   goto PC
+> 0054  08CA  0351  8017       ВБ   R1 = R7
+  0056  08CB  0352  C120 10B8  ПП   call 10B8, return address in R2  ; read setting XM[R7]
+  005A  08CD  0354  80A1       ВБ   RA = R1
+  005C  08CE  0355  5110 03FF  УЛ   R1 = R1 & #03FF
+  0060  08D0  0357  51A0 0800  УЛ   RA = RA & #0800
+  0064  08D2  0359  E80E       ПВ   goto 0074 if zero
+  0066  08D3  0360  3110 0010  СР   compare R1 with #0010
+  006A  08D5  0362  E406       ПВ   goto 0072 if negative
+  006C  08D6  0363  8110 4000  ВБ   R1 = #4000
+  0070  08D8  0365  EF02       ПВ   goto 0074
+> 0072  08D9  0366  031A       ЛЛН  R1 <<= 10
+> 0074  08DA  0367  8130 00BA  ВБ   R3 = #00BA
+  0078  08DC  0369  C120 1090  ПП   call 1090, return address in R2  ; send setting to 00BA
+  007C  08DE  0371  8100 1000  ВБ   goto 1000
 
 ; ---- block 08F0, table entry 7, 46 words ----
-  0020  08F0  81F0 7004  ВБ   RF = #7004
-  0024  08F2  8190 0018  ВБ   R9 = #0018
-> 0028  08F4  8130 E940  ВБ   R3 = #E940
-  002C  08F6  C120 106C  ПП   call 106C, return address in R2
-  0030  08F8  9119       ГР   [R9++] = R1
-  0032  08F9  3190 001C  СР   compare R9 with #001C
-  0036  08FB  E80E       ПВ   goto 0046 if zero
-  0038  08FC  8130 A904  ВБ   R3 = #A904
-  003C  08FE  C120 1042  ПП   call 1042, return address in R2
-  0040  0900  C120 1072  ПП   call 1072, return address in R2
-  0044  0902  FFE2       ПН   goto 0028 
-> 0046  0903  50CC       УЛ   RC = RC & RC
-  0048  0904  EA02       ПВ   goto 004C if zero or positive
-  004A  0905  10CF       С    RC = RC + RF
-> 004C  0906  50DD       УЛ   RD = RD & RD
-  004E  0907  EA02       ПВ   goto 0052 if zero or positive
-  0050  0908  10DF       С    RD = RD + RF
-> 0052  0909  8086       ВБ   R8 = R6
-  0054  090A  5180 0010  УЛ   R8 = R8 & #0010
-  0058  090C  E71A       ПВ   goto 0074 if not zero
-  005A  090D  0DC1 00D0  ФСТ  RD = RD / RC (fraction)
-  005E  090F  0D70 00D0  ФСТ  RD = RD * R7 (fraction)
-> 0062  0911  5160 0F00  УЛ   R6 = R6 & #0F00
-  0066  0913  0468       ЛПН  R6 >>= 8
-  0068  0914  801D       ВБ   R1 = RD
-  006A  0915  8056       ВБ   R5 = R6
-  006C  0916  C120 10A4  ПП   call 10A4, return address in R2
-  0070  0918  8100 1000  ВБ   goto 1000
-> 0074  091A  20CD       В    RC = RC - RD
-  0076  091B  80DC       ВБ   RD = RC
-  0078  091C  FFE8       ПН   goto 0062 
-  007A  091D  0000       -    zero word
+  0020  08F0  0269  81F0 7004  ВБ   RF = #7004
+  0024  08F2  0271  8190 0018  ВБ   R9 = #0018
+> 0028  08F4  0273  8130 E940  ВБ   R3 = #E940
+  002C  08F6  0275  C120 106C  ПП   call 106C, return address in R2  ; read E940 into R1, then save in RC or RD
+  0030  08F8  0277  9119       ГР   [R9++] = R1  ; byte addresses 0018, 001A alias RC, RD
+  0032  08F9  0278  3190 001C  СР   compare R9 with #001C
+  0036  08FB  0280  E80E       ПВ   goto 0046 if zero
+  0038  08FC  0281  8130 A904  ВБ   R3 = #A904
+  003C  08FE  0283  C120 1042  ПП   call 1042, return address in R2  ; issue A904 between the two readings
+  0040  0900  0285  C120 1072  ПП   call 1072, return address in R2  ; probable wait after A904
+  0044  0902  0287  FFE2       ПН   goto 0028
+> 0046  0903  0288  50CC       УЛ   RC = RC & RC
+  0048  0904  0289  EA02       ПВ   goto 004C if zero or positive
+  004A  0905  0290  10CF       С    RC = RC + RF
+> 004C  0906  0291  50DD       УЛ   RD = RD & RD
+  004E  0907  0292  EA02       ПВ   goto 0052 if zero or positive
+  0050  0908  0293  10DF       С    RD = RD + RF
+> 0052  0909  0294  8086       ВБ   R8 = R6
+  0054  090A  0295  5180 0010  УЛ   R8 = R8 & #0010
+  0058  090C  0297  E71A       ПВ   goto 0074 if not zero
+  005A  090D  0298  0DC1 00D0  ФСТ  RD = RD / RC (fraction)
+  005E  090F  0300  0D70 00D0  ФСТ  RD = RD * R7 (fraction)
+> 0062  0911  0302  5160 0F00  УЛ   R6 = R6 & #0F00
+  0066  0913  0304  0468       ЛПН  R6 >>= 8
+  0068  0914  0305  801D       ВБ   R1 = RD
+  006A  0915  0306  8056       ВБ   R5 = R6
+  006C  0916  0307  C120 10A4  ПП   call 10A4, return address in R2  ; store ratio or difference at XM[R5]
+  0070  0918  0309  8100 1000  ВБ   goto 1000
+> 0074  091A  0311  20CD       В    RC = RC - RD
+  0076  091B  0312  80DC       ВБ   RD = RC
+  0078  091C  0313  FFE8       ПН   goto 0062
+  007A  091D  0314  0000       -    zero word
 
 ; ---- block 0920, table entry 9, 72 words ----
-  0020  0920  80D6       ВБ   RD = R6
-  0022  0921  51D0 0F00  УЛ   RD = RD & #0F00
-  0026  0923  04D8       ЛПН  RD >>= 8
-  0028  0924  80B6       ВБ   RB = R6
-  002A  0925  51B0 00F0  УЛ   RB = RB & #00F0
-  002E  0927  E744       ПВ   goto 0074 if not zero
-> 0030  0928  8550 EF7C  ВБ   R5 = [EF7C]
-  0034  092A  5150 0020  УЛ   R5 = R5 & #0020
-  0038  092C  F7F6       ПН   goto 0030 if not zero
-  003A  092D  06C8       РОР  RC = 0
-  003C  092E  94C4       ГР   [R4] = RC
-  003E  092F  8130 E940  ВБ   R3 = #E940
-  0042  0931  C120 106C  ПП   call 106C, return address in R2
-  0046  0933  8130 E940  ВБ   R3 = #E940
-  004A  0935  C120 106C  ПП   call 106C, return address in R2
-  004E  0937  5011       УЛ   R1 = R1 & R1
-  0050  0938  EA04       ПВ   goto 0056 if zero or positive
-  0052  0939  1110 7004  С    R1 = R1 + #7004
-> 0056  093B  8057       ВБ   R5 = R7
-  0058  093C  C120 10A4  ПП   call 10A4, return address in R2
-  005C  093E  0672       РОР  R7 += 1
-  005E  093F  06D1       РОР  RD -= 1
-  0060  0940  E80E       ПВ   goto 0070 if zero
-> 0062  0941  8550 EF7C  ВБ   R5 = [EF7C]
-  0066  0943  5150 0020  УЛ   R5 = R5 & #0020
-  006A  0945  F8F6       ПН   goto 0062 if zero
-  006C  0946  94C4       ГР   [R4] = RC
-  006E  0947  FFC0       ПН   goto 0030 
-> 0070  0948  8100 1000  ВБ   goto 1000
-> 0074  094A  04B4       ЛПН  RB >>= 4
-  0076  094B  801B       ВБ   R1 = RB
-  0078  094C  C120 10B8  ПП   call 10B8, return address in R2
-  007C  094E  8081       ВБ   R8 = R1
-  007E  094F  801D       ВБ   R1 = RD
-  0080  0950  C120 10B8  ПП   call 10B8, return address in R2
-  0084  0952  2081       В    R8 = R8 - R1
-  0086  0953  EA02       ПВ   goto 008A if zero or positive
-  0088  0954  0686       РОР  R8 = ~R8; R8 += 1
-> 008A  0955  8017       ВБ   R1 = R7
-  008C  0956  5110 F000  УЛ   R1 = R1 & #F000
-  0090  0958  041C       ЛПН  R1 >>= 12
-  0092  0959  5170 0FFF  УЛ   R7 = R7 & #0FFF
-  0096  095B  C120 10B8  ПП   call 10B8, return address in R2
-  009A  095D  2081       В    R8 = R8 - R1
-  009C  095E  E206       ПВ   goto 00A4 if positive
-  009E  095F  8110 1000  ВБ   R1 = #1000
-  00A2  0961  EF04       ПВ   goto 00A8 
-> 00A4  0962  8110 2000  ВБ   R1 = #2000
-> 00A8  0964  8057       ВБ   R5 = R7
-  00AA  0965  C120 10A4  ПП   call 10A4, return address in R2
-  00AE  0967  FFC0       ПН   goto 0070 
+  0020  0920  0383  80D6       ВБ   RD = R6
+  0022  0921  0384  51D0 0F00  УЛ   RD = RD & #0F00
+  0026  0923  0386  04D8       ЛПН  RD >>= 8
+  0028  0924  0387  80B6       ВБ   RB = R6
+  002A  0925  0388  51B0 00F0  УЛ   RB = RB & #00F0
+  002E  0927  0390  E744       ПВ   goto 0074 if not zero
+> 0030  0928  0391  8550 EF7C  ВБ   R5 = [EF7C]
+  0034  092A  0393  5150 0020  УЛ   R5 = R5 & #0020
+  0038  092C  0395  F7F6       ПН   goto 0030 if not zero
+  003A  092D  0396  06C8       РОР  RC = 0
+  003C  092E  0397  94C4       ГР   [R4] = RC
+  003E  092F  0398  8130 E940  ВБ   R3 = #E940
+  0042  0931  0400  C120 106C  ПП   call 106C, return address in R2  ; discard first E940 reading
+  0046  0933  0402  8130 E940  ВБ   R3 = #E940
+  004A  0935  0404  C120 106C  ПП   call 106C, return address in R2  ; keep second E940 reading
+  004E  0937  0406  5011       УЛ   R1 = R1 & R1
+  0050  0938  0407  EA04       ПВ   goto 0056 if zero or positive
+  0052  0939  0408  1110 7004  С    R1 = R1 + #7004
+> 0056  093B  0410  8057       ВБ   R5 = R7
+  0058  093C  0411  C120 10A4  ПП   call 10A4, return address in R2  ; save converted sample at XM[R7]
+  005C  093E  0413  0672       РОР  R7 += 1
+  005E  093F  0414  06D1       РОР  RD -= 1
+  0060  0940  0415  E80E       ПВ   goto 0070 if zero  ; last sample exits without waiting for EF7C high
+> 0062  0941  0416  8550 EF7C  ВБ   R5 = [EF7C]
+  0066  0943  0418  5150 0020  УЛ   R5 = R5 & #0020
+  006A  0945  0420  F8F6       ПН   goto 0062 if zero
+  006C  0946  0421  94C4       ГР   [R4] = RC
+  006E  0947  0422  FFC0       ПН   goto 0030
+> 0070  0948  0423  8100 1000  ВБ   goto 1000
+> 0074  094A  0425  04B4       ЛПН  RB >>= 4
+  0076  094B  0426  801B       ВБ   R1 = RB
+  0078  094C  0427  C120 10B8  ПП   call 10B8, return address in R2  ; read XM[m] for comparison
+  007C  094E  0429  8081       ВБ   R8 = R1
+  007E  094F  0430  801D       ВБ   R1 = RD
+  0080  0950  0431  C120 10B8  ПП   call 10B8, return address in R2  ; read XM[n] for comparison
+  0084  0952  0433  2081       В    R8 = R8 - R1
+  0086  0953  0434  EA02       ПВ   goto 008A if zero or positive
+  0088  0954  0435  0686       РОР  R8 = ~R8; R8 += 1
+> 008A  0955  0436  8017       ВБ   R1 = R7
+  008C  0956  0437  5110 F000  УЛ   R1 = R1 & #F000
+  0090  0958  0439  041C       ЛПН  R1 >>= 12
+  0092  0959  0440  5170 0FFF  УЛ   R7 = R7 & #0FFF
+  0096  095B  0442  C120 10B8  ПП   call 10B8, return address in R2  ; read limit selected by original R7 high nibble
+  009A  095D  0444  2081       В    R8 = R8 - R1
+  009C  095E  0445  E206       ПВ   goto 00A4 if positive
+  009E  095F  0446  8110 1000  ВБ   R1 = #1000
+  00A2  0961  0448  EF04       ПВ   goto 00A8
+> 00A4  0962  0449  8110 2000  ВБ   R1 = #2000
+> 00A8  0964  0451  8057       ВБ   R5 = R7
+  00AA  0965  0452  C120 10A4  ПП   call 10A4, return address in R2  ; store 1000 or 2000 at XM[R7] (masked)
+  00AE  0967  0454  FFC0       ПН   goto 0070
 
 ; ---- block 0970, table entry 13, 24 words ----
-  0020  0970  80A6       ВБ   RA = R6
-  0022  0971  51A0 0FF0  УЛ   RA = RA & #0FF0
-  0026  0973  04A4       ЛПН  RA >>= 4
-  0028  0974  8097       ВБ   R9 = R7
-  002A  0975  5190 F000  УЛ   R9 = R9 & #F000
-  002E  0977  049C       ЛПН  R9 >>= 12
-  0030  0978  5170 0FFF  УЛ   R7 = R7 & #0FFF
-  0034  097A  8087       ВБ   R8 = R7
-> 0036  097B  801A       ВБ   R1 = RA
-  0038  097C  C120 10B8  ПП   call 10B8, return address in R2
-  003C  097E  06A2       РОР  RA += 1
-  003E  097F  3110 2000  СР   compare R1 with #2000
-  0042  0981  E808       ПВ   goto 004C if zero
-  0044  0982  0691       РОР  R9 -= 1
-  0046  0983  F7EE       ПН   goto 0036 if not zero
-  0048  0984  8100 127E  ВБ   goto 127E
-> 004C  0986  8100 1282  ВБ   goto 1282
+  0020  0970  0465  80A6       ВБ   RA = R6
+  0022  0971  0466  51A0 0FF0  УЛ   RA = RA & #0FF0
+  0026  0973  0468  04A4       ЛПН  RA >>= 4
+  0028  0974  0469  8097       ВБ   R9 = R7
+  002A  0975  0470  5190 F000  УЛ   R9 = R9 & #F000
+  002E  0977  0472  049C       ЛПН  R9 >>= 12  ; retouched row 472: extract count from high nibble
+  0030  0978  0473  5170 0FFF  УЛ   R7 = R7 & #0FFF
+  0034  097A  0475  8087       ВБ   R8 = R7
+> 0036  097B  0476  801A       ВБ   R1 = RA
+  0038  097C  0477  C120 10B8  ПП   call 10B8, return address in R2  ; check XM[RA] for 2000, stop at first match
+  003C  097E  0479  06A2       РОР  RA += 1
+  003E  097F  0480  3110 2000  СР   compare R1 with #2000
+  0042  0981  0482  E808       ПВ   goto 004C if zero
+  0044  0982  0483  0691       РОР  R9 -= 1
+  0046  0983  0484  F7EE       ПН   goto 0036 if not zero
+  0048  0984  0485  8100 127E  ВБ   goto 127E
+> 004C  0986  0487  8100 1282  ВБ   goto 1282

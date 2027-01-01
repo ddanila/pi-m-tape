@@ -75,7 +75,54 @@ def decode(w, nxt, addr):
     return size, 'Ц', '%s += %d; goto %s if not zero' % (a, 1 if byte and mod != 8 else 2, src.lstrip('#')), None
 
 
+# Inferred from the caller and checked against modeled exchanges. Keys are
+# word addresses, since different overlays reuse the same byte PCs.
+CALLS = {
+    0x0836: (0x10B8, 'read XM[R8] for recorder'),
+    0x0853: (0x1090, 'send RF to 00BB before timer setup'),
+    0x0893: (0x106C, 'read selected input D900'),
+    0x089B: (0x10A4, 'save input at XM[R7]'),
+    0x08B6: (0x106C, 'read 8901, retain bits 13:12 in RB'),
+    0x08C1: (0x10B8, 'read XM[R7] on status mismatch'),
+    0x08C5: (0x10A4, 'write back with bit 11 set'),
+    0x08CB: (0x10B8, 'read setting XM[R7]'),
+    0x08DC: (0x1090, 'send setting to 00BA'),
+    0x08F6: (0x106C, 'read E940 into R1, then save in RC or RD'),
+    0x08FE: (0x1042, 'issue A904 between the two readings'),
+    0x0900: (0x1072, 'probable wait after A904'),
+    0x0916: (0x10A4, 'store ratio or difference at XM[R5]'),
+    0x0931: (0x106C, 'discard first E940 reading'),
+    0x0935: (0x106C, 'keep second E940 reading'),
+    0x093C: (0x10A4, 'save converted sample at XM[R7]'),
+    0x094C: (0x10B8, 'read XM[m] for comparison'),
+    0x0950: (0x10B8, 'read XM[n] for comparison'),
+    0x095B: (0x10B8, 'read limit selected by original R7 high nibble'),
+    0x0965: (0x10A4, 'store 1000 or 2000 at XM[R7] (masked)'),
+    0x097C: (0x10B8, 'check XM[RA] for 2000, stop at first match'),
+}
+NOTES = {
+    0x0856: 'reset timer, RB=00F4 for item or 00F0 for pause',
+    0x088C: 'control word B1B5, low byte B5',
+    0x0899: 'PC already advanced: fall through, not a subroutine return',
+    0x08F8: 'byte addresses 0018, 001A alias RC, RD',
+    0x0940: 'last sample exits without waiting for EF7C high',
+    0x0977: 'retouched row 472: extract count from high nibble',
+}
+
+
+def annotation(tape, w, nxt):
+    if tape in CALLS:
+        target, note = CALLS[tape]
+        assert w == 0xC120 and nxt == target, hex(tape)
+        return '  ; ' + note
+    return '  ; ' + NOTES[tape] if tape in NOTES else ''
+
+
 def main():
+    from export import load_blocks
+    memory, rows = load_blocks()
+    assert memory == mem, 'memory.txt differs from punched rows'
+
     out, words, outside = [], 0, {}
     for base in sorted(BLOCKS):
         slot, n = BLOCKS[base]
@@ -97,14 +144,17 @@ def main():
                 outside.setdefault(t, set()).add(base)
         out.append('\n; ---- block %04X, table entry %d, %d words ----' % (base, slot, n))
         for addr, (tape, code, name, text) in lines.items():
-            out.append('%s %04X  %04X  %-9s  %-4s %s' % ('>' if addr in targets else ' ', addr, tape, code, name, text))
+            note = annotation(tape, mem[tape], mem.get(tape + 1))
+            out.append('%s %04X  %04X  %04d  %-9s  %-4s %s%s' % (
+                '>' if addr in targets else ' ', addr, tape, rows[tape], code, name, text.rstrip(), note))
     head = ['; Электроника С5 code from the PI-M tape.',
-            '; Columns: run address (bytes), load address (words), code, manual mnemonic, meaning.',
+            '; Columns: run address (bytes), load address (words), first film row (decimal), code, manual mnemonic, meaning.',
             '; > marks a jump or call target. PC = register 0. Values and register numbers are hex.',
+            '; Trailing notes give the inferred role at each call site. The resident code is absent.',
             '; Outside addresses used: ' + ', '.join('%04X' % t for t in sorted(outside))]
     open('listing.txt', 'w').write('\n'.join(head + out) + '\n')
     print('%d words decoded, %d blocks, no invalid codes, all local targets on instructions' % (words, len(BLOCKS)))
-    print(head[3][2:])
+    print(head[-1][2:])
 
 
 if __name__ == '__main__':
