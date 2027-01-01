@@ -1,0 +1,14 @@
+{
+  "model": "tesseract",
+  "family": "tesseract",
+  "part": null,
+  "command": [
+    "tesseract",
+    "/Users/ddanila/fun/manual-ocr/runs/pi-m-mpss-20270101-v2/1984-2-s5-resident/page-051-left/input.png",
+    "-",
+    "-l",
+    "rus"
+  ],
+  "finish": "stop",
+  "seconds": 1.998
+}

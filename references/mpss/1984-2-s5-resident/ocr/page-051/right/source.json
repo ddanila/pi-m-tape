@@ -1,0 +1,14 @@
+{
+  "source": "/Users/ddanila/Downloads/Микропроцессорные средства и системы (журнал)/1984/МПСиС-1984-2.pdf",
+  "sha256": "4cb3898c3a7403bf7357736ba2aa949d6ec1faaff5689ca2f22cbf44af77fc70",
+  "scan": 57,
+  "crop": [
+    1241,
+    0,
+    2403,
+    3000
+  ],
+  "parent_image_sha256": "39401c3ed0f8f99342d8a480b43dd814d6b37f2aabe26279911cc796c647eba5",
+  "image_sha256": "af340fb8db6767b2d2127092b70dd583372606d3f5a65e5c75666a1a98b18e03",
+  "layout": "automatic two-column split; wide tables and diagrams require original scan"
+}

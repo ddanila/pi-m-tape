@@ -9,6 +9,12 @@ a summary in our words. Our own checks are in the last section.
 Codes, addresses and constants are hexadecimal; counts and bit numbers are decimal,
 bit 0 being the lowest.
 
+The adopted [МПСС references](references/mpss/README.md) add historical context
+and a [first-divergence diagnostic workflow](references/mpss/RECONSTRUCTION.md),
+not evidence for different instruction semantics or a recovered resident ABI.
+`diagnose_overlays.py` traces the existing emulator with explicitly modeled
+resident/device stand-ins; its event indices are not physical bus cycles.
+
 ## Memory
 
 - The load addresses count words, not bytes. Read as С5 byte addresses the blocks

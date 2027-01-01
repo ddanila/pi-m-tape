@@ -1,0 +1,18 @@
+{
+  "source": "input.png",
+  "parent_sha256": "271980bc02d0f58d49477236f40014c3a60d6f0934d428da0423cef78a43bb25",
+  "source_size": [
+    2400,
+    3256
+  ],
+  "crop_ltrb": [
+    1200,
+    114,
+    2316,
+    3093
+  ],
+  "scan": 17,
+  "printed": 15,
+  "column": "right",
+  "image_sha256": "483b5aadbd6ce4e0325157131780fc8d11daf8503b13c429f538dd3b14556724"
+}

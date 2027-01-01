@@ -112,6 +112,11 @@ a measuring system.
 
 ## Checks
 
+The two adopted **МПСС articles are readable Markdown**, with redrawn Mermaid
+figures and explicit errata; scans and raw OCR are supporting evidence in
+[references/mpss](references/mpss/README.md). Their diagnostic method inspired
+repeatable overlay traces and first-divergence experiments, not a guessed host ROM.
+
 - Holes were found by shape and again by brightness at every cell of each
   punched row. The readings agree, with a wide gap: holes at least 183,
   blank cells at most 42.
@@ -127,6 +132,8 @@ a measuring system.
   should be checked against the film. The code supports it: the word completes
   a "take the top four bits" sequence that also occurs in block 0920.
 - `check_overlays.py`: 2400 random runs of the routines agree with ALGORITHM.md.
+- `check_diagnostics.py`: 12 repeatable fixtures, transparent tracing and a
+  synthetic mutation at retouched word `0977`; no source tape words are changed.
 
 ## Repeat
 
@@ -138,6 +145,9 @@ python3 analyse.py
 python3 disasm.py
 python3 asm.py
 python3 check_overlays.py
+python3 check_diagnostics.py
+python3 diagnose_overlays.py check
+python3 references/mpss/check_references.py
 ```
 
 ## License
@@ -145,3 +155,5 @@ python3 check_overlays.py
 The scripts, reports, decoded data tables and assembly files are distributed under
 [GPL v3](LICENSE). This does not cover the original program recorded on the tape,
 whose authors are unknown, or Leo's own documents, which are not included here.
+The magazine scans, transcriptions and source-derived figures retain their original
+rights; their inclusion under `references/mpss` does not relicense them under GPL.

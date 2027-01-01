@@ -1,0 +1,28 @@
+{
+  "engines": [
+    "ppocr",
+    "tesseract-rus+eng"
+  ],
+  "columns": [
+    {
+      "name": "left",
+      "box": [
+        0,
+        0,
+        1118,
+        3256
+      ]
+    },
+    {
+      "name": "right",
+      "box": [
+        1118,
+        0,
+        2400,
+        3256
+      ]
+    }
+  ],
+  "status": "unreviewed OCR draft; no three-family quorum for names or numbers",
+  "image_sha256": "271980bc02d0f58d49477236f40014c3a60d6f0934d428da0423cef78a43bb25"
+}

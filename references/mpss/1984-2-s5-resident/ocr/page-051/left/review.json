@@ -1,0 +1,1546 @@
+{
+  "inputs": {
+    "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/tesseract/text.txt": "c33374e270cf09a77be943d025f7d55944cc6c2f64394f8b8f4631fbb8f1941e",
+    "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt": "67ccedb3714669e24a1670e362bb43ec5d4b860c73a5ab785c40e89aa4836d39"
+  },
+  "review": [
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 1,
+      "offset": 0,
+      "before": [],
+      "anchor": [
+        "BBI"
+      ],
+      "reading": [
+        "ВЫ"
+      ],
+      "after": [
+        "-",
+        "TaK",
+        "-"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 2,
+      "offset": 5,
+      "before": [
+        "BBI",
+        "-"
+      ],
+      "anchor": [
+        "TaK",
+        "-",
+        "1",
+        "ра",
+        "-",
+        "3",
+        "пе",
+        "-",
+        "3",
+        "BH",
+        "-",
+        "cle",
+        "-",
+        "1BTO",
+        "-",
+        "дис",
+        "-",
+        "кро",
+        "-",
+        "зна",
+        "-",
+        "ексе",
+        "про",
+        "-",
+        "иму",
+        "-",
+        "ется",
+        "ции",
+        "1",
+        "06",
+        "-",
+        "OMII",
+        "-",
+        "лек",
+        "-",
+        "дап",
+        "-",
+        "ПЛ",
+        ",",
+        "рас",
+        "-",
+        "ате",
+        "-",
+        "ra",
+        "с",
+        "анс",
+        "-",
+        "сего",
+        "еме",
+        "-",
+        "ге",
+        "-",
+        "аль",
+        "-",
+        "иС",
+        "-",
+        "ЬКИХ",
+        "рас",
+        "-",
+        "еле",
+        "-",
+        "ди",
+        "-",
+        "ляет",
+        "3KC",
+        "-",
+        "НДИ",
+        "-",
+        "ре",
+        "-",
+        "i",
+        "на",
+        "име",
+        "-",
+        "под",
+        "-",
+        "ние",
+        "ями",
+        ",",
+        "ние",
+        "ско",
+        "-",
+        "OCTb",
+        "атах",
+        "жи",
+        "-",
+        "ту",
+        "с",
+        "KCH",
+        "-",
+        "ляет",
+        "айт",
+        ",",
+        "кла",
+        "-",
+        "ИНО",
+        "-",
+        "ные",
+        "туп",
+        "НИЯ",
+        ",",
+        "а"
+      ],
+      "reading": [
+        "a"
+      ],
+      "after": [
+        "также",
+        "работу",
+        "с"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 64,
+      "offset": 321,
+      "before": [
+        ".",
+        "Программы",
+        "рас"
+      ],
+      "anchor": [],
+      "reading": [
+        "-",
+        "tak"
+      ],
+      "after": [
+        "-",
+        "считаны",
+        "на"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 66,
+      "offset": 366,
+      "before": [
+        "на",
+        "ос",
+        "-"
+      ],
+      "anchor": [],
+      "reading": [
+        "apa",
+        "-"
+      ],
+      "after": [
+        "нове",
+        "микроЭВМ",
+        "«"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 66,
+      "offset": 371,
+      "before": [
+        "ос",
+        "-",
+        "нове"
+      ],
+      "anchor": [
+        "микроЭВМ"
+      ],
+      "reading": [
+        "микроэВМ"
+      ],
+      "after": [
+        "«",
+        "Электроника",
+        "С5"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 67,
+      "offset": 408,
+      "before": [
+        ",",
+        "вклю",
+        "-"
+      ],
+      "anchor": [],
+      "reading": [
+        "3",
+        "пе",
+        "-"
+      ],
+      "after": [
+        "чающей",
+        "модуль",
+        "дисплейного"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 68,
+      "offset": 449,
+      "before": [
+        "с",
+        "ви",
+        "-"
+      ],
+      "anchor": [],
+      "reading": [
+        "3BИ",
+        "-"
+      ],
+      "after": [
+        "деоконтрольным",
+        "устройством",
+        "("
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 69,
+      "offset": 489,
+      "before": [
+        "(",
+        "цветным",
+        "или"
+      ],
+      "anchor": [],
+      "reading": [
+        "."
+      ],
+      "after": [
+        "черно",
+        "-",
+        "белым"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 70,
+      "offset": 530,
+      "before": [
+        "8",
+        ".",
+        "Объем"
+      ],
+      "anchor": [],
+      "reading": [
+        "ecпe",
+        "-"
+      ],
+      "after": [
+        "перемещаемых",
+        "программ",
+        "дисплейной"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 70,
+      "offset": 569,
+      "before": [
+        "программ",
+        "дисплейной",
+        "подсис"
+      ],
+      "anchor": [],
+      "reading": [
+        "-",
+        "BTO"
+      ],
+      "after": [
+        "-",
+        "темы",
+        "равен"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 73,
+      "offset": 592,
+      "before": [
+        "2К",
+        "слов",
+        "."
+      ],
+      "anchor": [],
+      "reading": [
+        "ДИС",
+        "-"
+      ],
+      "after": [
+        "Резидентные",
+        "средства",
+        "автоматизации"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 73,
+      "offset": 630,
+      "before": [
+        "средства",
+        "автоматизации",
+        "про"
+      ],
+      "anchor": [],
+      "reading": [
+        "-",
+        "kpo"
+      ],
+      "after": [
+        "-",
+        "граммирования",
+        "("
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 75,
+      "offset": 671,
+      "before": [
+        ")",
+        "предназначены",
+        "для"
+      ],
+      "anchor": [],
+      "reading": [
+        "3Ha",
+        "-"
+      ],
+      "after": [
+        "автоматизации",
+        "процесса",
+        "программирования"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 76,
+      "offset": 713,
+      "before": [
+        "процесса",
+        "программирования",
+        "и"
+      ],
+      "anchor": [],
+      "reading": [
+        "ekce"
+      ],
+      "after": [
+        "отладки",
+        "целевых",
+        "программ"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 76,
+      "offset": 738,
+      "before": [
+        "отладки",
+        "целевых",
+        "программ"
+      ],
+      "anchor": [
+        "микроЭВМ"
+      ],
+      "reading": [
+        "микроэвМ"
+      ],
+      "after": [
+        "«",
+        "Элек",
+        "-"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 76,
+      "offset": 752,
+      "before": [
+        "микроЭВМ",
+        "«",
+        "Элек"
+      ],
+      "anchor": [],
+      "reading": [
+        "-",
+        "npo"
+      ],
+      "after": [
+        "-",
+        "троника",
+        "С5"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 78,
+      "offset": 795,
+      "before": [
+        "на",
+        "отладочных",
+        "комплексах"
+      ],
+      "anchor": [],
+      "reading": [
+        "иmy",
+        "-"
+      ],
+      "after": [
+        "типа",
+        "15УТ",
+        "-"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 79,
+      "offset": 835,
+      "before": [
+        "и",
+        "тре",
+        "-"
+      ],
+      "anchor": [
+        "буемый"
+      ],
+      "reading": [
+        "ется"
+      ],
+      "after": [
+        "набор",
+        "функциональных",
+        "модулей"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 80,
+      "offset": 872,
+      "before": [
+        "функциональных",
+        "модулей",
+        "."
+      ],
+      "anchor": [],
+      "reading": [
+        "ации",
+        "буемый",
+        "доб",
+        "-"
+      ],
+      "after": [
+        "РСАП",
+        "содержат",
+        "средства"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 81,
+      "offset": 932,
+      "before": [
+        "на",
+        "входных",
+        "языках"
+      ],
+      "anchor": [
+        "РСАП"
+      ],
+      "reading": [
+        "РСап"
+      ],
+      "after": [
+        ",",
+        "трансляции",
+        "их"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 81,
+      "offset": 938,
+      "before": [
+        "языках",
+        "РСАП",
+        ","
+      ],
+      "anchor": [
+        "трансляции"
+      ],
+      "reading": [
+        "трансляций"
+      ],
+      "after": [
+        "их",
+        "на",
+        "внутренний"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 82,
+      "offset": 971,
+      "before": [
+        "на",
+        "внутренний",
+        "язык"
+      ],
+      "anchor": [
+        "РСАП"
+      ],
+      "reading": [
+        "РСАп"
+      ],
+      "after": [
+        ",",
+        "объединения",
+        "’"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 82,
+      "offset": 988,
+      "before": [
+        "РСАП",
+        ",",
+        "объединения"
+      ],
+      "anchor": [
+        "’"
+      ],
+      "reading": [],
+      "after": [
+        "от",
+        "-",
+        "дельно"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 82,
+      "offset": 992,
+      "before": [
+        "объединения",
+        "’",
+        "от"
+      ],
+      "anchor": [],
+      "reading": [
+        "-",
+        "OМП",
+        "-",
+        "лек"
+      ],
+      "after": [
+        "-",
+        "дельно",
+        "транслированных"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 84,
+      "offset": 1036,
+      "before": [
+        "и",
+        "запуска",
+        "их"
+      ],
+      "anchor": [],
+      "reading": [
+        "дап",
+        "-"
+      ],
+      "after": [
+        "на",
+        "счет",
+        ","
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 85,
+      "offset": 1077,
+      "before": [
+        "также",
+        "средства",
+        "редактирования"
+      ],
+      "anchor": [],
+      "reading": [
+        "ПЛ"
+      ],
+      "after": [
+        "текстов",
+        "программ",
+        ","
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 85,
+      "offset": 1095,
+      "before": [
+        "текстов",
+        "программ",
+        ","
+      ],
+      "anchor": [],
+      "reading": [
+        "1"
+      ],
+      "after": [
+        "написанных",
+        "на",
+        "входном"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 86,
+      "offset": 1117,
+      "before": [
+        "написанных",
+        "на",
+        "входном"
+      ],
+      "anchor": [],
+      "reading": [
+        "pac",
+        "-"
+      ],
+      "after": [
+        "языке",
+        "и",
+        "документирования"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 87,
+      "offset": 1158,
+      "before": [
+        "результатов",
+        "от",
+        "-"
+      ],
+      "anchor": [],
+      "reading": [
+        "are",
+        "-"
+      ],
+      "after": [
+        "дельных",
+        "этапов",
+        "процесса"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 88,
+      "offset": 1201,
+      "before": [
+        "процесса",
+        "программирования",
+        "и"
+      ],
+      "anchor": [],
+      "reading": [
+        "Ta",
+        "c"
+      ],
+      "after": [
+        "отладки",
+        ".",
+        "Входные"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 91,
+      "offset": 1247,
+      "before": [
+        "включают",
+        "Бейсик",
+        ","
+      ],
+      "anchor": [],
+      "reading": [
+        "aHc",
+        "-",
+        "cero"
+      ],
+      "after": [
+        "автокод",
+        ",",
+        "язык"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 92,
+      "offset": 1288,
+      "before": [
+        "язык",
+        "ди",
+        "-"
+      ],
+      "anchor": [],
+      "reading": [
+        "eme",
+        "-"
+      ],
+      "after": [
+        "ректив",
+        "монитора",
+        "."
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 93,
+      "offset": 1326,
+      "before": [
+        "В",
+        "состав",
+        "программных"
+      ],
+      "anchor": [],
+      "reading": [
+        "re",
+        "-"
+      ],
+      "after": [
+        "средств",
+        "РСАП",
+        "входят"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 94,
+      "offset": 1366,
+      "before": [
+        "-",
+        "монитор",
+        ","
+      ],
+      "anchor": [],
+      "reading": [
+        "аль",
+        "-"
+      ],
+      "after": [
+        "препроцессор",
+        "макрорасширений",
+        ","
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 95,
+      "offset": 1409,
+      "before": [
+        ",",
+        "транслятор",
+        "с"
+      ],
+      "anchor": [],
+      "reading": [
+        "HC",
+        "-"
+      ],
+      "after": [
+        "автокода",
+        ",",
+        "загрузчик"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 96,
+      "offset": 1455,
+      "before": [
+        ",",
+        "ком",
+        "-"
+      ],
+      "anchor": [],
+      "reading": [
+        "ЬКИХ"
+      ],
+      "after": [
+        "пилятор",
+        "с",
+        "языка"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 97,
+      "offset": 1496,
+      "before": [
+        ",",
+        "программа",
+        "выдачи"
+      ],
+      "anchor": [],
+      "reading": [
+        "pac",
+        "-"
+      ],
+      "after": [
+        "рабочей",
+        "документации",
+        "."
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 99,
+      "offset": 1519,
+      "before": [
+        "рабочей",
+        "документации",
+        "."
+      ],
+      "anchor": [],
+      "reading": [
+        "еle",
+        "-"
+      ],
+      "after": [
+        "РСАП",
+        "предназначена",
+        "для"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 99,
+      "offset": 1542,
+      "before": [
+        "РСАП",
+        "предназначена",
+        "для"
+      ],
+      "anchor": [
+        "‘"
+      ],
+      "reading": [],
+      "after": [
+        "применения",
+        "на",
+        "отладочных"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 100,
+      "offset": 1584,
+      "before": [
+        "отладочных",
+        "комплексах",
+        "типа"
+      ],
+      "anchor": [
+        "15УТ"
+      ],
+      "reading": [
+        "15ут"
+      ],
+      "after": [
+        "-",
+        "1",
+        ","
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 101,
+      "offset": 1598,
+      "before": [
+        ",",
+        "осна",
+        "-"
+      ],
+      "anchor": [],
+      "reading": [
+        "∂",
+        "u",
+        "-"
+      ],
+      "after": [
+        "щенных",
+        "ACBB21",
+        "и"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 101,
+      "offset": 1605,
+      "before": [
+        "осна",
+        "-",
+        "щенных"
+      ],
+      "anchor": [
+        "ACBB21"
+      ],
+      "reading": [
+        "АСВВ21"
+      ],
+      "after": [
+        "и",
+        "ПДО",
+        "."
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 103,
+      "offset": 1680,
+      "before": [
+        "и",
+        "неполно",
+        "-"
+      ],
+      "anchor": [],
+      "reading": [
+        "ляет"
+      ],
+      "after": [
+        "го",
+        "набора",
+        "периферийных"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 104,
+      "offset": 1721,
+      "before": [
+        ",",
+        "преду",
+        "-"
+      ],
+      "anchor": [],
+      "reading": [
+        "экс",
+        "-"
+      ],
+      "after": [
+        "смотренного",
+        "в",
+        "отладочных"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 104,
+      "offset": 1757,
+      "before": [
+        "в",
+        "отладочных",
+        "комплексах"
+      ],
+      "anchor": [
+        "15УТ"
+      ],
+      "reading": [
+        "15ут"
+      ],
+      "after": [
+        "-",
+        "1",
+        "."
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 105,
+      "offset": 1765,
+      "before": [
+        "-",
+        "1",
+        "."
+      ],
+      "anchor": [],
+      "reading": [
+        "HДИ",
+        "-"
+      ],
+      "after": [
+        "Минимальный",
+        "набор",
+        "устройств"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 106,
+      "offset": 1806,
+      "before": [
+        "устройств",
+        ",",
+        "необходимый"
+      ],
+      "anchor": [],
+      "reading": [
+        "pe",
+        "-"
+      ],
+      "after": [
+        "для",
+        "эксплуатации",
+        "РСАП"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 106,
+      "offset": 1838,
+      "before": [
+        "РСАП",
+        ",",
+        "включает"
+      ],
+      "anchor": [
+        "TA"
+      ],
+      "reading": [
+        "ТA"
+      ],
+      "after": [
+        ",",
+        "ИЛ",
+        ","
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 106,
+      "offset": 1842,
+      "before": [
+        "включает",
+        "TA",
+        ","
+      ],
+      "anchor": [
+        "ИЛ"
+      ],
+      "reading": [
+        "ПЛ"
+      ],
+      "after": [
+        ",",
+        "ФС",
+        "ипульт"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 107,
+      "offset": 1846,
+      "before": [
+        ",",
+        "ИЛ",
+        ","
+      ],
+      "anchor": [],
+      "reading": [
+        "и",
+        "на"
+      ],
+      "after": [
+        "ФС",
+        "ипульт",
+        "микроЭВМ"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 107,
+      "offset": 1849,
+      "before": [
+        "ИЛ",
+        ",",
+        "ФС"
+      ],
+      "anchor": [
+        "ипульт"
+      ],
+      "reading": [
+        "и",
+        "пульт"
+      ],
+      "after": [
+        "микроЭВМ",
+        "«",
+        "Электроника"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 108,
+      "offset": 1887,
+      "before": [
+        "21М",
+        "»",
+        "."
+      ],
+      "anchor": [],
+      "reading": [
+        "иmе",
+        "-"
+      ],
+      "after": [
+        "При",
+        "такой",
+        "комплектации"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 109,
+      "offset": 1929,
+      "before": [
+        "комплектации",
+        "основным",
+        "носителем"
+      ],
+      "anchor": [],
+      "reading": [
+        "под",
+        "-"
+      ],
+      "after": [
+        "функциональных",
+        "модулей",
+        "и"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 110,
+      "offset": 1969,
+      "before": [
+        "модулей",
+        "и",
+        "обрабатываемых"
+      ],
+      "anchor": [],
+      "reading": [
+        "еnие",
+        "ями",
+        ","
+      ],
+      "after": [
+        "программ",
+        "на",
+        "входных"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 112,
+      "offset": 2055,
+      "before": [
+        "на",
+        "ис",
+        "-"
+      ],
+      "anchor": [],
+      "reading": [
+        "enие",
+        "cKO",
+        "-"
+      ],
+      "after": [
+        "пользование",
+        "минимального",
+        "набора"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 114,
+      "offset": 2139,
+      "before": [
+        ",",
+        "называется",
+        "перфоленточной"
+      ],
+      "anchor": [],
+      "reading": [
+        "ость"
+      ],
+      "after": [
+        "версией",
+        "РСАП",
+        "."
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 114,
+      "offset": 2173,
+      "before": [
+        "Ее",
+        "объем",
+        "составляет"
+      ],
+      "anchor": [
+        "6K"
+      ],
+      "reading": [
+        "6К"
+      ],
+      "after": [
+        "слов",
+        ".",
+        "Включение"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 116,
+      "offset": 2183,
+      "before": [
+        "6K",
+        "слов",
+        "."
+      ],
+      "anchor": [],
+      "reading": [
+        "aTax"
+      ],
+      "after": [
+        "Включение",
+        "в",
+        "число"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 117,
+      "offset": 2221,
+      "before": [
+        "действующих",
+        "перифе",
+        "-"
+      ],
+      "anchor": [],
+      "reading": [
+        "*",
+        "и",
+        "-"
+      ],
+      "after": [
+        "рийных",
+        "устройств",
+        "НМД"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 117,
+      "offset": 2238,
+      "before": [
+        "-",
+        "рийных",
+        "устройств"
+      ],
+      "anchor": [
+        "НМД"
+      ],
+      "reading": [
+        "Нмд"
+      ],
+      "after": [
+        "приводит",
+        "к",
+        "качест"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 118,
+      "offset": 2261,
+      "before": [
+        "к",
+        "качест",
+        "-"
+      ],
+      "anchor": [],
+      "reading": [
+        "Ty",
+        "c"
+      ],
+      "after": [
+        "венному",
+        "изменению",
+        "возможностей"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 118,
+      "offset": 2279,
+      "before": [
+        "-",
+        "венному",
+        "изменению"
+      ],
+      "anchor": [
+        "возможностей"
+      ],
+      "reading": [
+        "воЗмоЖносТей"
+      ],
+      "after": [
+        "РСАП",
+        "за",
+        "счет"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 119,
+      "offset": 2300,
+      "before": [
+        "возможностей",
+        "РСАП",
+        "за"
+      ],
+      "anchor": [],
+      "reading": [
+        "КСИ",
+        "-",
+        "архива",
+        "пользователей",
+        "na",
+        "ляет"
+      ],
+      "after": [
+        "счет",
+        "организации",
+        "архива"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 119,
+      "offset": 2317,
+      "before": [
+        "за",
+        "счет",
+        "организации"
+      ],
+      "anchor": [
+        "архива",
+        "пользователей",
+        "на"
+      ],
+      "reading": [
+        "айт",
+        ","
+      ],
+      "after": [
+        "НМД",
+        ".",
+        "Последний"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 123,
+      "offset": 2467,
+      "before": [
+        "и",
+        "пред",
+        "-"
+      ],
+      "anchor": [],
+      "reading": [
+        "kλa",
+        "-"
+      ],
+      "after": [
+        "ставить",
+        "РСАП",
+        "в"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 124,
+      "offset": 2508,
+      "before": [
+        ",",
+        "ра",
+        "-"
+      ],
+      "anchor": [],
+      "reading": [
+        "ЙHо",
+        "-"
+      ],
+      "after": [
+        "ботающих",
+        "под",
+        "управлением"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 124,
+      "offset": 2533,
+      "before": [
+        "ботающих",
+        "под",
+        "управлением"
+      ],
+      "anchor": [
+        "ДОС"
+      ],
+      "reading": [
+        "Дос"
+      ],
+      "after": [
+        ".",
+        "Добавление",
+        "дисплейного"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 125,
+      "offset": 2549,
+      "before": [
+        "ДОС",
+        ".",
+        "Добавление"
+      ],
+      "anchor": [],
+      "reading": [
+        "ные"
+      ],
+      "after": [
+        "дисплейного",
+        "терминала",
+        "создает"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 126,
+      "offset": 2593,
+      "before": [
+        "удобства",
+        "экс",
+        "-"
+      ],
+      "anchor": [],
+      "reading": [
+        "cTyп"
+      ],
+      "after": [
+        "плуатации",
+        "РСАП",
+        "при"
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 127,
+      "offset": 2633,
+      "before": [
+        "обмене",
+        "информацией",
+        "с"
+      ],
+      "anchor": [],
+      "reading": [
+        "ния",
+        ","
+      ],
+      "after": [
+        "функциональными",
+        "модулями",
+        "."
+      ]
+    },
+    {
+      "file": "/Users/ddanila/Downloads/MPSS-index/article-pages/МПСиС-1984-2-scan-057/left/ppocr/text.txt",
+      "line": 129,
+      "offset": 2661,
+      "before": [
+        "модулями",
+        ".",
+        "«"
+      ],
+      "anchor": [
+        "МИКРОПРОТ"
+      ],
+      "reading": [
+        "МИКРОПРО"
+      ],
+      "after": []
+    }
+  ]
+}

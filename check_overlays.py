@@ -15,26 +15,45 @@ EXITS = (0x1000, 0x1276, 0x127E, 0x1282)
 signed = lambda v: v - 0x10000 if v & 0x8000 else v
 
 
-def run(slot, r6, r7, xm, readings, seen):
+def run(slot, r6, r7, xm, readings, seen, *, trace=None, overrides=None, limit=400000):
     base, n = ENTRY[slot]
+    overrides = {} if overrides is None else overrides
+    if limit <= 0:
+        raise ValueError('instruction limit must be positive')
+    if any(not base <= address < base + n or not 0 <= value <= 0xFFFF
+           for address, value in overrides.items()):
+        raise ValueError('overrides must be words inside the selected overlay')
     ram = [0] * 128
     for i in range(n):
-        ram[RUN // 2 + i] = mem[base + i]
+        ram[RUN // 2 + i] = overrides.get(base + i, mem[base + i])
     log, readings, polls = [], iter(readings), [0]
     flag = 0                                        # 0 zero, 1 negative, 2 positive, 3 overflow
 
+    def emit(kind, **fields):
+        if trace is not None:
+            runtime_pc = ram[0]
+            trace.append(dict(sequence=len(trace), kind=kind, slot=slot,
+                              pc=runtime_pc, registers=list(ram[:16]), result=flag,
+                              **fields))
+
     def load(a):
         if a < 256:
-            return ram[a // 2]
-        if a == 0xEF7C:                             # paced input: each wait passes on its second poll
+            value = ram[a // 2]
+        elif a == 0xEF7C:                           # paced input: each wait passes on its second poll
             polls[0] += 1
-            return 0x20 if polls[0] // 2 % 2 == 0 else 0
-        if a == 0xEFE6:
+            value = 0x20 if polls[0] // 2 % 2 == 0 else 0
+        elif a == 0xEFE6:
             polls[0] += 1
-            return polls[0] % 3 == 0
-        raise ValueError('read %04X' % a)
+            value = int(polls[0] % 3 == 0)
+        else:
+            raise ValueError('read %04X' % a)
+        emit('memory-read', address=a, value=value,
+             source='ram' if a < 256 else 'device-stand-in')
+        return value
 
     def store(a, v):
+        emit('memory-write', address=a, value=v,
+             source='ram' if a < 256 else 'device-stand-in')
         if a < 256:
             ram[a // 2] = v
         else:
@@ -53,28 +72,38 @@ def run(slot, r6, r7, xm, readings, seen):
         return v
 
     ram[4], ram[6], ram[7], ram[0] = CONTROL, r6, r7, RUN
-    for _ in range(400000):
+    for _ in range(limit):
         pc = ram[0]
         if pc >= 0x1000:
             if pc in EXITS:
+                emit('exit', address=pc)
                 return pc, ram, log
+            emit('resident-enter', address=pc, source='stand-in')
             if pc == 0x10B8:
-                ram[1] = xm.get(ram[1], 0)
+                address = ram[1]
+                ram[1] = xm.get(address, 0)
+                emit('xm-read', address=address, value=ram[1], source='stand-in')
             elif pc == 0x10A4:
                 xm[ram[5]] = ram[1]
+                emit('xm-write', address=ram[5], value=ram[1], source='stand-in')
             elif pc == 0x106C:
                 ram[1] = next(readings)
                 log.append(('read', ram[3]))
+                emit('device-read', address=ram[3], value=ram[1], source='stand-in')
             elif pc == 0x1090:
                 log.append(('write', ram[3], ram[1]))
+                emit('device-write', address=ram[3], value=ram[1], source='stand-in')
             elif pc == 0x1042:
                 log.append(('command', ram[3]))
+                emit('device-command', address=ram[3], source='stand-in')
             elif pc != 0x1072:
                 raise ValueError('call %04X' % pc)
             ram[0] = ram[2]
+            emit('resident-return', address=pc, source='stand-in')
             continue
         seen.add((slot, pc))
         w = ram[pc // 2]
+        emit('instruction', tape_address=base + (pc - RUN) // 2, word=w)
         ram[0] = pc + 2
         op, mod, a, b = w >> 12, w >> 8 & 15, w >> 4 & 15, w & 15
         if op >= 14:

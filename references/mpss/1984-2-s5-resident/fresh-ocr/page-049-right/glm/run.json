@@ -1,0 +1,12 @@
+{
+  "model": "GLM-OCR",
+  "family": "glm",
+  "part": null,
+  "options": {
+    "temperature": 0,
+    "max_tokens": 6000,
+    "repeat_penalty": 1.0
+  },
+  "finish": "stop",
+  "seconds": 27.186
+}

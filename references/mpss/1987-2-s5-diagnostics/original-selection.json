@@ -1,0 +1,36 @@
+{
+  "issue": "1987-2",
+  "first": 14,
+  "last": 16,
+  "slug": "s5-diagnostics",
+  "projects": "pi-m-tape",
+  "title": "Программное обеспечение комплекса функционального диагностирования микроЭВМ «Электроника С5-21М»",
+  "base": 0,
+  "source_key": "1987-2",
+  "pages": [
+    {
+      "printed": 14,
+      "scan": 16,
+      "mapping": "footer-ocr",
+      "boundary_guard": false
+    },
+    {
+      "printed": 15,
+      "scan": 17,
+      "mapping": "footer-ocr",
+      "boundary_guard": false
+    },
+    {
+      "printed": 16,
+      "scan": 18,
+      "mapping": "footer-ocr",
+      "boundary_guard": false
+    },
+    {
+      "printed": 17,
+      "scan": 19,
+      "mapping": "nearby-footer-inference",
+      "boundary_guard": true
+    }
+  ]
+}
